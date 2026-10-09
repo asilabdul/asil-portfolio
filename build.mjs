@@ -1,7 +1,7 @@
 // Renders data.json into a static, JS-optional dist/index.html.
 // Usage: node build.mjs
 import { readFile, writeFile, mkdir, copyFile, rm, cp } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -369,8 +369,23 @@ function topbar() {
   </header>`;
 }
 
+// Hero avatar (PNG, plus an optional same-name .webp beside it in src/). Above the fold, so not lazy.
+const AVATAR_PX = 112;
+const avatarWebp = person.avatar && !isAsk(person.avatar) ? person.avatar.replace(/\.png$/i, ".webp") : "";
+const hasAvatarWebp = avatarWebp && avatarWebp !== person.avatar && existsSync(join(src, avatarWebp));
+
+function avatar() {
+  if (!person.avatar || isAsk(person.avatar)) return "";
+  const png = readFileSync(join(src, person.avatar));
+  const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+  const img = `<img src="${esc(person.avatar)}" alt="${esc(person.avatarAlt ?? "")}" width="${AVATAR_PX}" height="${Math.round((AVATAR_PX * h) / w)}" decoding="async">`;
+  const source = hasAvatarWebp ? `<source srcset="${esc(avatarWebp)}" type="image/webp">` : "";
+  return `<picture class="avatar">${source}${img}</picture>`;
+}
+
 function hero() {
   return `<section id="top" class="hero" aria-labelledby="h-hero">
+    ${avatar()}
     <h1 id="h-hero">hey, i'm ${esc(person.name.toLowerCase())}</h1>
     <p class="identity">${t(person.identity)}</p>
     <div class="hero-actions">
@@ -447,7 +462,8 @@ ${contactFooter()}
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf]) {
+const avatarFiles = person.avatar && !isAsk(person.avatar) ? [person.avatar, ...(hasAvatarWebp ? [avatarWebp] : [])] : [];
+for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf, ...avatarFiles]) {
   await copyFile(join(src, f), join(dist, f));
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });

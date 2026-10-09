@@ -9,7 +9,8 @@
     "timeZone": "America/Toronto",
     "lookingFor": "looking for summer 2027 swe internships",
     "replyTime": "{{ASK_ASIL: reply-time promise for contact CTA, only if true}}",
-    "avatar": "{{ASK_ASIL: headshot/avatar photo, or avatar illustration only}}",
+    "avatar": "avatar.png",
+    "avatarAlt": "Illustrated avatar of Asil in a grey hoodie, throwing a peace sign",
     "links": {
       "email": "asilabdul30@gmail.com",
       "copyEmailButton": true,

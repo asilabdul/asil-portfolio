@@ -21,6 +21,7 @@
   --bench: #8b6339;
   --pole: #3b3a36;
   --board: rgba(255, 255, 255, 0.6);
+  --avatar-bg: color-mix(in srgb, var(--wood) 55%, var(--card));
 
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -50,6 +51,7 @@
     --bench: #4d3b29;
     --pole: #a59d90;
     --board: rgba(255, 255, 255, 0.22);
+    --avatar-bg: color-mix(in srgb, var(--wood) 80%, var(--card));
     color-scheme: dark;
   }
 }
@@ -75,6 +77,7 @@
   --bench: #4d3b29;
   --pole: #a59d90;
   --board: rgba(255, 255, 255, 0.22);
+  --avatar-bg: color-mix(in srgb, var(--wood) 80%, var(--card));
   color-scheme: dark;
 }
 
@@ -329,6 +332,25 @@ mark.ask {
   line-height: 0.98;
   letter-spacing: -0.045em;
   margin-bottom: 1rem;
+}
+
+.avatar {
+  display: block;
+  flex: none;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 30%;
+  background: var(--avatar-bg);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .identity {
@@ -1228,6 +1250,12 @@ html.recruiter .hero {
     font-size: 2.6rem;
   }
 
+  html.recruiter .avatar {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 1.25rem;
+  }
+
   html.recruiter .hero-actions .btn {
     min-height: 40px;
   }
@@ -1273,6 +1301,12 @@ html.recruiter .hero {
 
   .hero {
     min-height: calc(100svh - 56px);
+  }
+
+  .avatar {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 1.25rem;
   }
 
   .card,
