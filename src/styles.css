@@ -112,6 +112,7 @@
 
 :root[data-font="editorial"] {
   --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --copy-font: Newsreader, Georgia, "Times New Roman", serif;
   --display: Newsreader, Georgia, "Times New Roman", serif;
 }
 

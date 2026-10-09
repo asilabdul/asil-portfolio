@@ -54,7 +54,7 @@ if (themeBtn) {
 
 // ---------- typeface (cycle 7 clean and editorial pairings; pick stays in localStorage) ----------
 const FONTS = [
-  { id: "editorial", label: "Newsreader + DM Sans + IBM Plex Mono" },
+  { id: "editorial", label: "Newsreader copy + DM Sans UI + IBM Plex Mono" },
   { id: "dm-sans", label: "DM Sans + IBM Plex Mono" },
   { id: "figtree", label: "Figtree + IBM Plex Mono" },
   { id: "manrope", label: "Manrope + IBM Plex Mono" },
