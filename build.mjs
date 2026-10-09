@@ -1,6 +1,7 @@
 // Renders data.json into a static, JS-optional dist/index.html.
 // Usage: node build.mjs
-import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, rm, cp } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -177,12 +178,20 @@ function courtExtras() {
     </div></div></div>`;
 }
 
+// Org logo (decorative, org name sits beside it) or the text badge fallback. Logos must be PNG.
+function badge(item) {
+  if (!item.logo) return `<span class="badge" aria-hidden="true">${esc(item.badge)}</span>`;
+  const png = readFileSync(join(src, item.logo));
+  const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+  return `<span class="badge has-logo"><img src="${esc(item.logo)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></span>`;
+}
+
 // ---------- sections ----------
 function workSection() {
   const items = data.work
     .map(
       (w) => `<li class="card" id="work-${w.id}">
-      <span class="badge" aria-hidden="true">${esc(w.badge)}</span>
+      ${badge(w)}
       <div class="card-body">
         <p class="card-head"><strong>${esc(w.org)}</strong> — ${esc(w.role)} — <span class="mono date">${esc(w.range)}</span></p>
         <p>${t(w.oneLiner)}</p>
@@ -205,7 +214,7 @@ function schoolSection() {
       if (s.showGpa === true) gpa = `<p>${t(s.gpa)}</p>`;
       else if (isAsk(s.showGpa)) gpa = `<p class="todo">${t(s.showGpa)}</p>`;
       return `<li class="card" id="school-${s.id}">
-      <span class="badge" aria-hidden="true">${esc(s.badge)}</span>
+      ${badge(s)}
       <div class="card-body">
         <p class="card-head"><strong>${esc(s.org)}</strong> — ${esc(s.role)} — <span class="mono date">${esc(s.range)}</span></p>
         ${gpa}
@@ -441,6 +450,7 @@ await writeFile(join(dist, "index.html"), html);
 for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf]) {
   await copyFile(join(src, f), join(dist, f));
 }
+await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });
 await writeFile(join(dist, ".nojekyll"), "");
 
 // Every internal anchor and local file must resolve — a dead link is worse than no link.

@@ -4,14 +4,16 @@ A hanzpo-style one-pager (work / school / projects / experiments / timeline) wit
 
 ## Open placeholders (ASK_ASIL)
 
-Everything Asil hasn't confirmed yet is a `{{ASK_ASIL: ...}}` string in `data.json`. It renders on the page as a dashed orange chip, never as a fake value or a dead link. `node build.mjs` prints the current list. As of the first build, 30 are still open:
+> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.** The current PDF is for local preview only. The reminder is also tracked as `person.links.resumeTodo` in `data.json`, so it shows up in the `node build.mjs` placeholder list on every build; delete that line once the new PDF is in.
 
+Everything Asil hasn't confirmed yet is a `{{ASK_ASIL: ...}}` string in `data.json`. It renders on the page as a dashed orange chip, never as a fake value or a dead link. `node build.mjs` prints the current list (repeated questions are counted once). 28 are still open:
+
+- **resume PDF without the phone number** (see above; `person.links.resumeTodo` is a reminder only and isn't rendered)
 - public email (the copy-email button stays disabled until this is set)
-- GitHub, LinkedIn, Devpost URLs
+- Devpost URL
 - reply-time promise for the contact CTA (only if true)
 - headshot / avatar
 - other work or co-op terms
-- show GPA 3.7 / Dean's List publicly? (hidden until `showGpa` is `true`)
 - Brain Pacer: team size, public demo/poster link if permitted
 - Analytical Dashboard: one-liner, context, team + my part, GitHub, live link, built / learned bullets
 - Blazeways Navigator: context, team + my part, stack, GitHub, live link, built / learned bullets
@@ -19,9 +21,11 @@ Everything Asil hasn't confirmed yet is a `{{ASK_ASIL: ...}}` string in `data.js
 - confirm the "comfortable" skills list
 - currently learning (3 items), building now, last term
 - FAQ: exact Summer 2027 months, location preference (Toronto / London / Remote)
-- hosting choice + domain (nothing registered)
+- custom domain, if any (`site.domain`, not rendered; nothing registered)
 - any project to hide
 - the "me in 10 seconds" paragraph is a draft from the handoff facts; set `about.tenSecondsDraft` to `false` once approved
+
+Filled so far: GitHub (`https://github.com/asilabdul`), LinkedIn (`https://www.linkedin.com/in/asilabdul`), GPA shown publicly (`showGpa: true`), hosting = Vercel (`site.hostedOn`).
 
 Location text in the top bar is static `London, ON` (`person.location`); change it there if Asil prefers Toronto.
 
@@ -67,6 +71,10 @@ All content lives in **`data.json`**. Rendering reads only from it.
 
 ## Deploy
 
+> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.**
+
+Asil chose **Vercel**. GitHub Pages also works:
+
 **GitHub Pages:** push to a GitHub repo, then Settings → Pages → Source: **GitHub Actions**. `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main`.
 
 **Vercel:** import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`.
@@ -90,4 +98,4 @@ Custom domain: add it in the host's settings (and a `CNAME` file in `src/` + cop
 | Lighthouse mobile Performance ≥90 | pass — 98 (local, gzip); accessibility, best practices and SEO 100 |
 | README covers data editing, resume swap, adding a project, deploy, placeholders | pass |
 
-Not done yet: live URL + repo (needs Asil's hosting choice), Section 10 nice-to-haves (Cmd+K, TIL, /now, etc. — intentionally skipped until MVP is filled in).
+Not done yet: live URL + repo (hosting is Vercel; waiting on the resume swap before deploying), Section 10 nice-to-haves (Cmd+K, TIL, /now, etc. — intentionally skipped until MVP is filled in).

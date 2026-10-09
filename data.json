@@ -13,10 +13,11 @@
     "links": {
       "email": "{{ASK_ASIL: public email address}}",
       "copyEmailButton": true,
-      "github": "{{ASK_ASIL: GitHub URL}}",
-      "linkedin": "{{ASK_ASIL: LinkedIn URL}}",
+      "github": "https://github.com/asilabdul",
+      "linkedin": "https://www.linkedin.com/in/asilabdul",
       "devpost": "{{ASK_ASIL: Devpost URL}}",
       "resumePdf": "Asil_Resume.pdf",
+      "resumeTodo": "{{ASK_ASIL: resume PDF without the phone number — don't deploy until src/Asil_Resume.pdf is swapped}}",
       "resumeUpdated": "oct 2026"
     }
   },
@@ -46,7 +47,7 @@
       "role": "BESc software engineering, minor business administration",
       "range": "2024 – expected may 2028",
       "gpa": "GPA 3.7 · Dean's List",
-      "showGpa": "{{ASK_ASIL: show GPA 3.7 / Dean's List publicly? yes/no}}",
+      "showGpa": true,
       "coursework": [
         "Database Management (SQL)",
         "Data Structures & Algorithms",
@@ -217,7 +218,8 @@
   "site": {
     "title": "Asil — Software Engineering ’28 @ Western | Summer 2027 Internships",
     "builtWith": "plain HTML/CSS/JS + one data.json",
-    "hostedOn": "{{ASK_ASIL: GitHub Pages or Vercel (and domain, e.g. asil.dev — nothing registered)}}",
+    "hostedOn": "Vercel",
+    "domain": "{{ASK_ASIL: custom domain, if any (nothing registered)}}",
     "fonts": "Inter + JetBrains Mono",
     "hiddenProjects": "{{ASK_ASIL: any project to hide? (old Lawson Work Study instance is already excluded)}}"
   }
