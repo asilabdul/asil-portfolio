@@ -1,7 +1,7 @@
 // Renders data.json into a static, JS-optional dist/index.html.
 // Usage: node build.mjs
 import { readFile, writeFile, mkdir, copyFile, rm, cp } from "node:fs/promises";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -350,7 +350,7 @@ function contactFooter() {
       link("linkedin", L.linkedin),
       link("devpost", L.devpost),
     ])}</p>
-    <p class="colophon mono">Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in ${esc(site.fonts)} · Updated ${esc(updated)}</p>
+    <p class="colophon mono">Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in <span data-font-label>${esc(site.fonts)}</span> · Updated ${esc(updated)}</p>
   </footer>`;
 }
 
@@ -364,28 +364,14 @@ function topbar() {
       <a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">resume <span class="nav-wide-inline">(pdf)</span></a>
       <a href="#work" class="view-toggle" data-view-toggle>recruiter view</a>
       <button class="theme-toggle js-only" type="button" aria-label="Toggle dark mode"><span aria-hidden="true">◐</span></button>
+      <button class="font-toggle js-only" type="button" aria-label="Change typeface" data-font-toggle>Aa</button>
     </nav>
-    <p class="clock mono"><span class="visually-hidden">Asil's location and local time: </span><span class="live-dot" aria-hidden="true"></span><span class="loc-long">${esc(person.location)}</span><span class="loc-short">${esc(person.locationShort)}</span><span class="clock-sep"> — </span><time class="clock-time" data-tz="${esc(person.timeZone)}">ET</time></p>
+    <p class="clock mono"><span class="visually-hidden">Asil's location and local time: </span><span class="loc-long">${esc(person.location)}</span><span class="loc-short">${esc(person.locationShort)}</span><span class="clock-sep"> — </span><time class="clock-time" data-tz="${esc(person.timeZone)}">ET</time></p>
   </header>`;
-}
-
-// Hero avatar (PNG, plus an optional same-name .webp beside it in src/). Above the fold, so not lazy.
-const AVATAR_PX = 112;
-const avatarWebp = person.avatar && !isAsk(person.avatar) ? person.avatar.replace(/\.png$/i, ".webp") : "";
-const hasAvatarWebp = avatarWebp && avatarWebp !== person.avatar && existsSync(join(src, avatarWebp));
-
-function avatar() {
-  if (!person.avatar || isAsk(person.avatar)) return "";
-  const png = readFileSync(join(src, person.avatar));
-  const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-  const img = `<img src="${esc(person.avatar)}" alt="${esc(person.avatarAlt ?? "")}" width="${AVATAR_PX}" height="${Math.round((AVATAR_PX * h) / w)}" decoding="async">`;
-  const source = hasAvatarWebp ? `<source srcset="${esc(avatarWebp)}" type="image/webp">` : "";
-  return `<picture class="avatar">${source}${img}</picture>`;
 }
 
 function hero() {
   return `<section id="top" class="hero" aria-labelledby="h-hero">
-    ${avatar()}
     <h1 id="h-hero">hey, i'm ${esc(person.name.toLowerCase())}</h1>
     <p class="identity">${t(person.identity)}</p>
     <div class="hero-actions">
@@ -393,7 +379,6 @@ function hero() {
       <a class="btn" href="#work" data-recruiter-on>recruiter view → plain list</a>
     </div>
     <p class="hero-links">${joinLinks([link("github", L.github), link("linkedin", L.linkedin), link("devpost", L.devpost), emailBlock()])}</p>
-    ${isAsk(person.avatar) ? `<p class="todo">${t(person.avatar)}</p>` : ""}
   </section>`;
 }
 
@@ -414,7 +399,7 @@ function courtSection() {
 }
 
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=optional";
+const FONTS = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Figtree:wght@400;500;700&amp;family=Manrope:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Newsreader:opsz,wght@16..72,400;16..72,500;16..72,600&amp;display=optional";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">
@@ -429,7 +414,7 @@ const html = `<!doctype html>
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter")}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter");var f=localStorage.getItem("font");if(f)d.dataset.font=f}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
@@ -462,8 +447,7 @@ ${contactFooter()}
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-const avatarFiles = person.avatar && !isAsk(person.avatar) ? [person.avatar, ...(hasAvatarWebp ? [avatarWebp] : [])] : [];
-for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf, ...avatarFiles]) {
+for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf]) {
   await copyFile(join(src, f), join(dist, f));
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });

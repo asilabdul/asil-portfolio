@@ -21,10 +21,10 @@
   --bench: #8b6339;
   --pole: #3b3a36;
   --board: rgba(255, 255, 255, 0.6);
-  --avatar-bg: color-mix(in srgb, var(--wood) 55%, var(--card));
 
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: var(--sans);
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
 }
@@ -51,7 +51,6 @@
     --bench: #4d3b29;
     --pole: #a59d90;
     --board: rgba(255, 255, 255, 0.22);
-    --avatar-bg: color-mix(in srgb, var(--wood) 80%, var(--card));
     color-scheme: dark;
   }
 }
@@ -77,8 +76,42 @@
   --bench: #4d3b29;
   --pole: #a59d90;
   --board: rgba(255, 255, 255, 0.22);
-  --avatar-bg: color-mix(in srgb, var(--wood) 80%, var(--card));
   color-scheme: dark;
+}
+
+:root[data-font="figtree"] {
+  --sans: Figtree, ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="dm-sans"] {
+  --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="manrope"] {
+  --sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="inter"] {
+  --sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="plex"] {
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="jakarta"] {
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: var(--sans);
+}
+
+:root[data-font="editorial"] {
+  --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: Newsreader, Georgia, "Times New Roman", serif;
 }
 
 /* ---------- base ---------- */
@@ -126,6 +159,7 @@ h1,
 h2,
 h3 {
   margin: 0;
+  font-family: var(--display);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -269,7 +303,8 @@ mark.ask {
   color: var(--bg);
 }
 
-.theme-toggle {
+.theme-toggle,
+.font-toggle {
   background: none;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -277,6 +312,11 @@ mark.ask {
   height: 30px;
   cursor: pointer;
   line-height: 1;
+}
+
+.font-toggle {
+  font: 600 11px/1 var(--sans);
+  letter-spacing: -0.04em;
 }
 
 .clock {
@@ -293,14 +333,6 @@ mark.ask {
   display: inline-block;
   min-width: 7.2ch;
   color: var(--fg);
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .loc-short {
@@ -334,23 +366,15 @@ mark.ask {
   margin-bottom: 1rem;
 }
 
-.avatar {
-  display: block;
-  flex: none;
-  width: 112px;
-  height: 112px;
-  margin-bottom: 1.5rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 30%;
-  background: var(--avatar-bg);
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+:root[data-font="editorial"] .hero h1 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
 }
 
-.avatar img {
-  display: block;
-  width: 100%;
-  height: 100%;
+:root[data-font="editorial"] h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.025em;
 }
 
 .identity {
@@ -1250,12 +1274,6 @@ html.recruiter .hero {
     font-size: 2.6rem;
   }
 
-  html.recruiter .avatar {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 1.25rem;
-  }
-
   html.recruiter .hero-actions .btn {
     min-height: 40px;
   }
@@ -1301,12 +1319,6 @@ html.recruiter .hero {
 
   .hero {
     min-height: calc(100svh - 56px);
-  }
-
-  .avatar {
-    width: 96px;
-    height: 96px;
-    margin-bottom: 1.25rem;
   }
 
   .card,
@@ -1406,7 +1418,8 @@ html.recruiter .hero {
   .court-band,
   .hero-actions,
   .copy-email,
-  .theme-toggle {
+  .theme-toggle,
+  .font-toggle {
     display: none !important;
   }
 

@@ -9,8 +9,6 @@
     "timeZone": "America/Toronto",
     "lookingFor": "looking for summer 2027 swe internships",
     "replyTime": "{{ASK_ASIL: reply-time promise for contact CTA, only if true}}",
-    "avatar": "avatar.png",
-    "avatarAlt": "Illustrated avatar of Asil in a grey hoodie, throwing a peace sign",
     "links": {
       "email": "asilabdul30@gmail.com",
       "copyEmailButton": true,
@@ -221,7 +219,7 @@
     "builtWith": "plain HTML/CSS/JS + one data.json",
     "hostedOn": "Vercel",
     "domain": "{{ASK_ASIL: custom domain, if any (nothing registered)}}",
-    "fonts": "Inter + JetBrains Mono",
+    "fonts": "Newsreader + DM Sans + IBM Plex Mono",
     "hiddenProjects": "{{ASK_ASIL: any project to hide? (old Lawson Work Study instance is already excluded)}}"
   }
 }

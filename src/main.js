@@ -52,6 +52,39 @@ if (themeBtn) {
   darkQuery.addEventListener("change", syncThemeBtn);
 }
 
+// ---------- typeface (cycle 7 clean and editorial pairings; pick stays in localStorage) ----------
+const FONTS = [
+  { id: "editorial", label: "Newsreader + DM Sans + IBM Plex Mono" },
+  { id: "dm-sans", label: "DM Sans + IBM Plex Mono" },
+  { id: "figtree", label: "Figtree + IBM Plex Mono" },
+  { id: "manrope", label: "Manrope + IBM Plex Mono" },
+  { id: "inter", label: "Inter + IBM Plex Mono" },
+  { id: "plex", label: "IBM Plex Sans + IBM Plex Mono" },
+  { id: "jakarta", label: "Plus Jakarta Sans + IBM Plex Mono" },
+];
+const fontBtn = document.querySelector("[data-font-toggle]");
+const fontLabel = document.querySelector("[data-font-label]");
+const currentFont = () => FONTS.find((f) => f.id === root.dataset.font) ?? FONTS[0];
+function syncFont() {
+  const { id, label } = currentFont();
+  root.dataset.font = id;
+  if (fontLabel) fontLabel.textContent = label;
+  if (!fontBtn) return;
+  const next = FONTS[(FONTS.findIndex((f) => f.id === id) + 1) % FONTS.length];
+  fontBtn.setAttribute("aria-label", `Typeface: ${label}. Switch to ${next.label}`);
+  fontBtn.title = `Typeface: ${label}`;
+}
+if (fontBtn) {
+  syncFont();
+  fontBtn.addEventListener("click", () => {
+    const i = FONTS.findIndex((f) => f.id === currentFont().id);
+    const next = FONTS[(i + 1) % FONTS.length];
+    root.dataset.font = next.id;
+    store.set("font", next.id);
+    syncFont();
+  });
+}
+
 // ---------- recruiter view ----------
 const viewToggles = document.querySelectorAll("[data-view-toggle]");
 const isRecruiter = () => root.classList.contains("recruiter");
