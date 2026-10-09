@@ -23,6 +23,7 @@
   --board: rgba(255, 255, 255, 0.6);
 
   --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --copy-font: var(--sans);
   --display: var(--sans);
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -132,7 +133,7 @@ body {
   background-image: radial-gradient(color-mix(in srgb, var(--fg) 4%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--fg);
-  font: 400 16px/1.65 var(--sans);
+  font: 400 16px/1.65 var(--copy-font);
   overflow-x: hidden;
 }
 
@@ -381,6 +382,21 @@ mark.ask {
   font-size: 1.1rem;
   color: var(--muted);
   max-width: 620px;
+}
+
+/* Keep narrative copy on the selected body face; display type is for headings. */
+.identity,
+.hero-links,
+.card p,
+.featured > p,
+.meta,
+.bullets,
+.detail,
+.ten,
+.kv dd,
+.faq details p,
+.cta {
+  font-family: var(--copy-font);
 }
 
 .hero-actions {
