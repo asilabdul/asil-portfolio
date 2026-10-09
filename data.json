@@ -219,7 +219,7 @@
     "builtWith": "plain HTML/CSS/JS + one data.json",
     "hostedOn": "Vercel",
     "domain": "{{ASK_ASIL: custom domain, if any (nothing registered)}}",
-    "fonts": "Newsreader copy + DM Sans UI + IBM Plex Mono",
+    "fonts": "Newsreader copy + DM Sans UI",
     "hiddenProjects": "{{ASK_ASIL: any project to hide? (old Lawson Work Study instance is already excluded)}}"
   }
 }

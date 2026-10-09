@@ -63,7 +63,7 @@ All content lives in **`data.json`**. Rendering reads only from it.
 - **CSS-3D instead of Three.js.** The handoff allowed "lightweight Three.js or CSS-3D". The court is one SVG of real `<a>` links; on desktop it's tilted into a 3D diorama with CSS perspective (hoops, backboards and rims are small upright elements, the ball and labels always face the camera). Result: ~12 KB of court JS (about 4 KB gzipped) instead of ~150 KB, no WebGL dependency at all, and the hotspots are real links for keyboards and screen readers. The fallback chain is: 3D on desktop → rotated top-down SVG on phones (≤760 px, CSS-only, ≥44 px targets) → flat SVG if JS is off or the module fails.
 - **Reduced motion** keeps the tilted court but removes the tip-off reveal, camera moves and the ball shot. (Windows with "animation effects" off counts as reduced motion.)
 - **Wheel zoom is skipped** so the court never traps page scroll. Drag orbits ±20°.
-- **Fonts:** default uses Newsreader for headings and narrative copy, DM Sans for UI, and IBM Plex Mono for labels, dates, tags, and court chips, taking an editorial cue from Isa de Burgh's portfolio. The **Aa** button cycles seven pairings: that editorial combination, plus DM Sans, Figtree, Manrope, Inter, IBM Plex Sans, and Plus Jakarta Sans. Choice persists in `localStorage` and is named in the footer.
+- **Fonts:** default uses Newsreader for headings and narrative copy, with DM Sans for UI and supporting labels, taking an editorial cue from Isa de Burgh's portfolio. The **Aa** button cycles seven typefaces and updates headings, body copy, navigation, buttons, labels, tags, and court chips together. Choice persists in `localStorage` and is named in the footer.
 - **No status pill**, no analytics, no skill bars.
 
 ## Deploy

@@ -54,13 +54,13 @@ if (themeBtn) {
 
 // ---------- typeface (cycle 7 clean and editorial pairings; pick stays in localStorage) ----------
 const FONTS = [
-  { id: "editorial", label: "Newsreader copy + DM Sans UI + IBM Plex Mono" },
-  { id: "dm-sans", label: "DM Sans + IBM Plex Mono" },
-  { id: "figtree", label: "Figtree + IBM Plex Mono" },
-  { id: "manrope", label: "Manrope + IBM Plex Mono" },
-  { id: "inter", label: "Inter + IBM Plex Mono" },
-  { id: "plex", label: "IBM Plex Sans + IBM Plex Mono" },
-  { id: "jakarta", label: "Plus Jakarta Sans + IBM Plex Mono" },
+  { id: "editorial", label: "Newsreader copy + DM Sans UI" },
+  { id: "dm-sans", label: "DM Sans" },
+  { id: "figtree", label: "Figtree" },
+  { id: "manrope", label: "Manrope" },
+  { id: "inter", label: "Inter" },
+  { id: "plex", label: "IBM Plex Sans" },
+  { id: "jakarta", label: "Plus Jakarta Sans" },
 ];
 const fontBtn = document.querySelector("[data-font-toggle]");
 const fontLabel = document.querySelector("[data-font-label]");

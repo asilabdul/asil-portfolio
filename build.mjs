@@ -399,7 +399,7 @@ function courtSection() {
 }
 
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Figtree:wght@400;500;700&amp;family=Manrope:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Newsreader:opsz,wght@16..72,400;16..72,500;16..72,600&amp;display=optional";
+const FONTS = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Figtree:wght@400;500;700&amp;family=Manrope:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Newsreader:opsz,wght@16..72,400;16..72,500;16..72,600&amp;display=optional";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">

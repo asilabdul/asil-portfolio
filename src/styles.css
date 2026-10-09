@@ -25,7 +25,7 @@
   --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --copy-font: var(--sans);
   --display: var(--sans);
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --mono: var(--sans);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
 }
@@ -257,6 +257,7 @@ mark.ask {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
   font-size: 14px;
 }
 
@@ -387,10 +388,8 @@ mark.ask {
 
 /* Keep narrative copy on the selected body face; display type is for headings. */
 .identity,
-.hero-links,
 .card p,
 .featured > p,
-.meta,
 .bullets,
 .detail,
 .ten,
@@ -398,6 +397,15 @@ mark.ask {
 .faq details p,
 .cta {
   font-family: var(--copy-font);
+}
+
+.hero-links,
+.eyebrow,
+.meta,
+.links,
+.zone-legend,
+.court-hint {
+  font-family: var(--sans);
 }
 
 .hero-actions {
