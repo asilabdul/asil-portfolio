@@ -11,7 +11,7 @@
     "replyTime": "{{ASK_ASIL: reply-time promise for contact CTA, only if true}}",
     "avatar": "{{ASK_ASIL: headshot/avatar photo, or avatar illustration only}}",
     "links": {
-      "email": "{{ASK_ASIL: public email address}}",
+      "email": "asilabdul30@gmail.com",
       "copyEmailButton": true,
       "github": "https://github.com/asilabdul",
       "linkedin": "https://www.linkedin.com/in/asilabdul",
@@ -80,7 +80,7 @@
       "featured": true,
       "oneLiner": "App that tracks recovery for head-injury / concussion patients, built for St. Joseph's Healthcare London. In trial.",
       "context": "Internship @ Lawson",
-      "team": "{{ASK_ASIL: team size}} (my part: design/UX, REST APIs + MongoDB, Git CI/CD, feedback → features)",
+      "team": "team of 4 developers (my part: design/UX, REST APIs + MongoDB, Git CI/CD, feedback → features)",
       "tech": ["React Native", "JavaScript", "MongoDB", "Firebase", "REST APIs"],
       "links": {
         "github": "",
@@ -96,33 +96,33 @@
       "id": "analytical-dashboard",
       "name": "analytical dashboard",
       "featured": false,
-      "oneLiner": "{{ASK_ASIL: one line on what the analytical dashboard does}}",
-      "context": "{{ASK_ASIL: context — class / personal / hackathon}}",
-      "team": "{{ASK_ASIL: team size + my part}}",
-      "tech": ["Java Spring Boot", "Docker", "PostgreSQL"],
+      "oneLiner": "Spring Boot + PostgreSQL web service that stores datasets and plots them on a dashboard (May 2025).",
+      "context": "{{ASK_ASIL: analytical dashboard context — class (which course?) / personal / hackathon}}",
+      "team": "{{ASK_ASIL: analytical dashboard — solo or team? if team, how many + my part}}",
+      "tech": ["Java Spring Boot", "Spring Data JPA", "PostgreSQL", "Docker", "REST API"],
       "links": {
-        "github": "{{ASK_ASIL: analytical dashboard GitHub link}}",
-        "live": "{{ASK_ASIL: analytical dashboard live link (if any)}}",
+        "github": "",
+        "live": "",
         "devpost": ""
       },
-      "built": "{{ASK_ASIL: what I built (1 bullet)}}",
-      "learned": "{{ASK_ASIL: what broke / what I learned (1 bullet)}}"
+      "built": "REST endpoints on top of normalized Postgres tables through Spring Data JPA, all in Docker, with a frontend that fetches the data and draws interactive plots.",
+      "learned": "How a request actually makes the full trip: frontend fetch, REST endpoint, JPA, Postgres, and back again."
     },
     {
       "id": "blazeways",
       "name": "blazeways navigator",
       "featured": false,
-      "oneLiner": "Transportation optimization app.",
-      "context": "{{ASK_ASIL: context — class / personal / hackathon}}",
-      "team": "{{ASK_ASIL: team size + my part}}",
-      "tech": ["{{ASK_ASIL: confirm stack}}"],
+      "oneLiner": "Prototype of a wildfire evacuation app that maps routes out for evacuees (Jan 2025).",
+      "context": "{{ASK_ASIL: blazeways context — class (which course?) or hackathon? resume says it was presented to faculty and peers}}",
+      "team": "team of 6 (my part: hooking up the Mapbox API for evacuation routing)",
+      "tech": ["TypeScript", "React", "Mapbox API"],
       "links": {
-        "github": "{{ASK_ASIL: blazeways GitHub link}}",
-        "live": "{{ASK_ASIL: blazeways live link (if any)}}",
+        "github": "https://github.com/asilabdul/blazeways-navigator",
+        "live": "",
         "devpost": ""
       },
-      "built": "{{ASK_ASIL: what I built (1 bullet)}}",
-      "learned": "{{ASK_ASIL: what broke / what I learned (1 bullet)}}"
+      "built": "Wired the Mapbox API into our prototype so it could work out routes for people evacuating from a fire.",
+      "learned": "My first real agile loop, with daily standups and sprint retros, and our final presentation to faculty got best-in-group."
     }
   ],
   "moreProjects": [
@@ -173,12 +173,12 @@
     "skills": {
       "comfortable": ["Angular", "TypeScript", "Java Spring Boot", "PostgreSQL", "React Native", "MongoDB", "Git"],
       "comfortableConfirmed": "{{ASK_ASIL: confirm the comfortable list}}",
-      "curious": ["AWS & Kubernetes concepts (studied, not used in production)"]
+      "curious": ["Kubernetes concepts (studied, not used in production)"]
     }
   },
 
   "currently": {
-    "learning": ["{{ASK_ASIL: 3 items this semester}}"],
+    "learning": ["database management", "cloud (AWS)", "AI/ML"],
     "building": "{{ASK_ASIL: what I'm building now}}",
     "currentlyTerm": "fall 2026 — SE term 3 courses + Brain Pacer at Lawson",
     "recently": "{{ASK_ASIL: last term in one line}}"
