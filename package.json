@@ -1,0 +1,14 @@
+{
+  "name": "asil-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Asil's portfolio — hanzpo-style list with a basketball court doorway.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "dev": "node build.mjs && node serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

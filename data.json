@@ -1,0 +1,223 @@
+{
+  "person": {
+    "name": "Asil",
+    "shortTitle": "western se '28",
+    "identity": "Software Eng '28 @ Western · Minor in Business Admin · Intern @ Lawson (Brain Pacer — health-tech)",
+    "metaDescription": "Asil — Software Engineering '28 at Western University, minor in Business Administration. Software developer intern at Lawson Health Research Institute working on Brain Pacer. Looking for Summer 2027 SWE internships.",
+    "location": "London, ON",
+    "locationShort": "London",
+    "timeZone": "America/Toronto",
+    "lookingFor": "looking for summer 2027 swe internships",
+    "replyTime": "{{ASK_ASIL: reply-time promise for contact CTA, only if true}}",
+    "avatar": "{{ASK_ASIL: headshot/avatar photo, or avatar illustration only}}",
+    "links": {
+      "email": "{{ASK_ASIL: public email address}}",
+      "copyEmailButton": true,
+      "github": "{{ASK_ASIL: GitHub URL}}",
+      "linkedin": "{{ASK_ASIL: LinkedIn URL}}",
+      "devpost": "{{ASK_ASIL: Devpost URL}}",
+      "resumePdf": "Asil_Resume.pdf",
+      "resumeUpdated": "oct 2026"
+    }
+  },
+
+  "work": [
+    {
+      "id": "lawson",
+      "org": "lawson health research institute",
+      "badge": "LHRI",
+      "role": "software developer intern",
+      "range": "sep 2025 – present",
+      "context": "Internship @ Lawson",
+      "project": "Brain Pacer",
+      "oneLiner": "Brain Pacer — head-injury recovery app for St. Joseph's Healthcare London (in trial).",
+      "myPart": "design/UX, REST APIs + MongoDB, Git CI/CD and agile workflows, turning user feedback into features.",
+      "note": "code private — happy to discuss approach"
+    }
+  ],
+  "workTodo": "{{ASK_ASIL: any other work/co-op terms? add 4-month blocks only if real}}",
+
+  "school": [
+    {
+      "id": "western",
+      "org": "western university",
+      "badge": "UWO",
+      "role": "BESc software engineering, minor business administration",
+      "range": "2024 – expected may 2028",
+      "gpa": "GPA 3.7 · Dean's List",
+      "showGpa": "{{ASK_ASIL: show GPA 3.7 / Dean's List publicly? yes/no}}",
+      "coursework": [
+        "Database Management (SQL)",
+        "Data Structures & Algorithms",
+        "SE2203b (UML/JavaFX/Vaadin)",
+        "SE3352 (requirements)"
+      ],
+      "thisTerm": {
+        "label": "this term (fall 2026)",
+        "courses": [
+          "SE 3310A Theoretical Foundations",
+          "SE 3316A Web Technologies",
+          "SE 3352A Requirements & Analysis",
+          "SE 3309A Database Mgmt",
+          "ECE 4436A Networking",
+          "SE 3351A Project Process Mgmt"
+        ]
+      },
+      "campus": [
+        "Western MSA — Associate Director of Socials (member 2 yrs)",
+        "MSA Hacks 2026 exec (sponsorships/logistics)",
+        "youth basketball coaching"
+      ]
+    }
+  ],
+
+  "projects": [
+    {
+      "id": "brain-pacer",
+      "name": "brain pacer",
+      "featured": true,
+      "oneLiner": "App that tracks recovery for head-injury / concussion patients, built for St. Joseph's Healthcare London. In trial.",
+      "context": "Internship @ Lawson",
+      "team": "{{ASK_ASIL: team size}} (my part: design/UX, REST APIs + MongoDB, Git CI/CD, feedback → features)",
+      "tech": ["React Native", "JavaScript", "MongoDB", "Firebase", "REST APIs"],
+      "links": {
+        "github": "",
+        "live": "",
+        "devpost": "",
+        "demo": "{{ASK_ASIL: public demo/poster link if permitted, else \"happy to discuss\"}}"
+      },
+      "privateNote": "code private — happy to discuss approach",
+      "built": "Design and general UX, plus features that talk to REST APIs and MongoDB.",
+      "learned": "Turning real user feedback into features people can actually use, inside a Git-based CI/CD + agile workflow."
+    },
+    {
+      "id": "analytical-dashboard",
+      "name": "analytical dashboard",
+      "featured": false,
+      "oneLiner": "{{ASK_ASIL: one line on what the analytical dashboard does}}",
+      "context": "{{ASK_ASIL: context — class / personal / hackathon}}",
+      "team": "{{ASK_ASIL: team size + my part}}",
+      "tech": ["Java Spring Boot", "Docker", "PostgreSQL"],
+      "links": {
+        "github": "{{ASK_ASIL: analytical dashboard GitHub link}}",
+        "live": "{{ASK_ASIL: analytical dashboard live link (if any)}}",
+        "devpost": ""
+      },
+      "built": "{{ASK_ASIL: what I built (1 bullet)}}",
+      "learned": "{{ASK_ASIL: what broke / what I learned (1 bullet)}}"
+    },
+    {
+      "id": "blazeways",
+      "name": "blazeways navigator",
+      "featured": false,
+      "oneLiner": "Transportation optimization app.",
+      "context": "{{ASK_ASIL: context — class / personal / hackathon}}",
+      "team": "{{ASK_ASIL: team size + my part}}",
+      "tech": ["{{ASK_ASIL: confirm stack}}"],
+      "links": {
+        "github": "{{ASK_ASIL: blazeways GitHub link}}",
+        "live": "{{ASK_ASIL: blazeways live link (if any)}}",
+        "devpost": ""
+      },
+      "built": "{{ASK_ASIL: what I built (1 bullet)}}",
+      "learned": "{{ASK_ASIL: what broke / what I learned (1 bullet)}}"
+    }
+  ],
+  "moreProjects": [
+    {
+      "name": "iSky",
+      "year": "{{ASK_ASIL: year}}",
+      "context": "Class SE2203b",
+      "oneLiner": "UML in Cameo, a JavaFX desktop app, and a Vaadin web app.",
+      "hidden": true
+    },
+    {
+      "name": "henna vendor website — requirements",
+      "year": "2026",
+      "context": "Class SE3352",
+      "oneLiner": "Requirements work for a henna vendor website.",
+      "hidden": true
+    }
+  ],
+  "moreProjectsTodo": "{{ASK_ASIL: class / hackathon / personal projects to list (with Devpost/GitHub links), and OK to list coursework?}}",
+
+  "experiments": [],
+  "experimentsEmpty": "shootaround coming soon — nothing I'd call an experiment yet.",
+
+  "timeline": [
+    { "date": "2024", "label": "started software engineering @ western" },
+    { "date": "2025", "label": "first projects / coursework builds" },
+    { "date": "sep 2025", "label": "software developer intern @ lawson (brain pacer)" },
+    { "date": "2026", "label": "msa hacks 2026 exec · western msa associate director of socials" },
+    { "date": "next", "label": "summer 2027 internship", "future": true },
+    { "date": "may 2028", "label": "graduating (BESc SE + business admin minor)", "future": true }
+  ],
+
+  "about": {
+    "tenSeconds": [
+      "I'm a third-year software engineering student at Western, with a business minor on the side.",
+      "Since September 2025 I've been a software developer intern at Lawson, working on Brain Pacer — an app that tracks how concussion patients recover.",
+      "That project is why I want to keep building healthcare software, especially around personalized medicine.",
+      "Off the keyboard, I coach youth basketball. Hence the court."
+    ],
+    "tenSecondsDraft": true,
+    "community": [
+      "Western MSA — member 2 years, Associate Director of Socials",
+      "MSA Hacks 2026 — exec, sponsorships / logistics",
+      "High school — MSA co-founder, Student Administrative Council VP",
+      "ISNA Canada day camp — counselor (summer going into 3rd year)",
+      "Youth basketball — coaching / mentorship"
+    ],
+    "skills": {
+      "comfortable": ["Angular", "TypeScript", "Java Spring Boot", "PostgreSQL", "React Native", "MongoDB", "Git"],
+      "comfortableConfirmed": "{{ASK_ASIL: confirm the comfortable list}}",
+      "curious": ["AWS & Kubernetes concepts (studied, not used in production)"]
+    }
+  },
+
+  "currently": {
+    "learning": ["{{ASK_ASIL: 3 items this semester}}"],
+    "building": "{{ASK_ASIL: what I'm building now}}",
+    "currentlyTerm": "fall 2026 — SE term 3 courses + Brain Pacer at Lawson",
+    "recently": "{{ASK_ASIL: last term in one line}}"
+  },
+
+  "faq": [
+    {
+      "q": "When are you available?",
+      "a": "Summer 2027 internship. {{ASK_ASIL: exact months}}"
+    },
+    {
+      "q": "Where are you based / can you relocate?",
+      "a": "London/Toronto area. {{ASK_ASIL: Summer 2027 location preference — Toronto / London / Remote?}}"
+    },
+    {
+      "q": "Strongest stack?",
+      "a": "Angular/TypeScript, Java Spring Boot, PostgreSQL; React Native at Lawson."
+    },
+    {
+      "q": "Fastest way to reach you?",
+      "a": "Email — there's a copy button in the contact section."
+    }
+  ],
+
+  "court": {
+    "zones": [
+      { "id": "center", "key": "1", "label": "center court", "section": "about", "target": "#about", "hint": "me in 10 seconds" },
+      { "id": "paint", "key": "2", "label": "the paint", "section": "work", "target": "#work", "hint": "where the work gets done" },
+      { "id": "arc", "key": "3", "label": "three-point arc", "section": "projects", "target": "#projects", "hint": "every project is a shot" },
+      { "id": "sideline", "key": "4", "label": "sideline", "section": "timeline", "target": "#timeline", "hint": "walk the journey" },
+      { "id": "bench", "key": "5", "label": "the bench", "section": "school", "target": "#school", "hint": "coursework, campus, coaching" },
+      { "id": "hoop", "key": "6", "label": "the hoop", "section": "resume + contact", "target": "#contact", "hint": "resume pdf + email" },
+      { "id": "corner", "key": "7", "label": "practice corner", "section": "experiments", "target": "#experiments", "hint": "shootaround" }
+    ]
+  },
+
+  "site": {
+    "title": "Asil — Software Engineering ’28 @ Western | Summer 2027 Internships",
+    "builtWith": "plain HTML/CSS/JS + one data.json",
+    "hostedOn": "{{ASK_ASIL: GitHub Pages or Vercel (and domain, e.g. asil.dev — nothing registered)}}",
+    "fonts": "Inter + JetBrains Mono",
+    "hiddenProjects": "{{ASK_ASIL: any project to hide? (old Lawson Work Study instance is already excluded)}}"
+  }
+}
