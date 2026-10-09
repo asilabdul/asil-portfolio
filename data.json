@@ -98,8 +98,8 @@
       "name": "analytical dashboard",
       "featured": false,
       "oneLiner": "Spring Boot + PostgreSQL web service that stores datasets and plots them on a dashboard (May 2025).",
-      "context": "{{ASK_ASIL: analytical dashboard context — class (which course?) / personal / hackathon}}",
-      "team": "{{ASK_ASIL: analytical dashboard — solo or team? if team, how many + my part}}",
+      "context": "Personal",
+      "team": "Solo",
       "tech": ["Java Spring Boot", "Spring Data JPA", "PostgreSQL", "Docker", "REST API"],
       "links": {
         "github": "",
@@ -114,7 +114,7 @@
       "name": "blazeways navigator",
       "featured": false,
       "oneLiner": "Prototype of a wildfire evacuation app that maps routes out for evacuees (Jan 2025).",
-      "context": "{{ASK_ASIL: blazeways context — class (which course?) or hackathon? resume says it was presented to faculty and peers}}",
+      "context": "Class project",
       "team": "team of 6 (my part: hooking up the Mapbox API for evacuation routing)",
       "tech": ["TypeScript", "React", "Mapbox API"],
       "links": {
