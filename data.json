@@ -2,20 +2,16 @@
   "_todo": [
     "Not rendered anywhere. Open questions for Asil; fill the real value into the matching field, then delete the line.",
     "Resume PDF without the phone number — don't deploy until src/Asil_Resume.pdf is swapped.",
-    "Devpost URL (Devpost is omitted everywhere until this exists; add person.links.devpost).",
     "Reply-time promise for the contact block, only if true.",
-    "Any other work / co-op terms? Add 4-month blocks to work[] only if real.",
     "Brain Pacer: public demo / poster link if permitted (projects[0].links.demo).",
-    "More projects (class / hackathon / personal) with real GitHub/Devpost links, and OK to list coursework? moreProjects[] stays hidden until then.",
+    "More projects (class / hackathon / personal) with real GitHub links, and OK to list coursework? moreProjects[] stays hidden until then.",
     "iSky year (moreProjects, hidden).",
-    "Confirm the 'comfortable' skills list.",
     "What I'm building now (about grid 'Building' column is left out until this exists — add currently.building).",
     "Last term in one line (about grid 'Recently' column is left out until this exists — add currently.recently).",
     "FAQ: exact Summer 2027 months.",
     "FAQ: Summer 2027 location preference — Toronto / London / Remote?",
-    "Python is in the redesign brief's skills list but nowhere in the real content — add it to skills.lines only if true.",
     "Custom domain, if any (nothing registered).",
-    "Any project to hide? (old Lawson Work Study instance is already excluded)."
+    "Any project to hide? (old Lawson Work Study instance is already excluded). Cedar Fair Sales Associate is intentionally left off."
   ],
 
   "person": {
@@ -23,13 +19,13 @@
     "fullName": "Asil Abdul Azeez",
     "shortTitle": "Western SE '28",
     "eyebrow": "Software Engineering '28 @ Western — London / Toronto",
-    "intro": "I study software engineering at Western, with a minor in business administration. Since September 2025 I've been a software developer intern at Lawson, working on Brain Pacer. That project is why I want to keep building healthcare software.",
-    "metaDescription": "Asil Abdul Azeez — Software Engineering '28 at Western University, minor in Business Administration. Software developer intern at Lawson Health Research Institute working on Brain Pacer. Looking for Summer 2027 SWE internships.",
+    "intro": "Software Engineering '28 @ Western. Now: Information Science Research Analyst at Western's HEALab (just started). Before that: Software Developer Intern at Lawson, building My Brain Pacer.",
+    "metaDescription": "Asil Abdul Azeez — Software Engineering '28 at Western University, minor in Business Administration. Information Science Research Analyst at Western's HEALab. Previously Software Developer Intern at Lawson (My Brain Pacer). Looking for Summer 2027 SWE internships.",
     "location": "London, ON",
     "locationShort": "London",
     "timeZone": "America/Toronto",
     "lookingFor": "Looking for Summer 2027 SWE internships",
-    "details": ["Western SE '28", "Lawson intern"],
+    "details": ["Western SE '28", "HEALab research analyst"],
     "links": {
       "email": "asilabdul30@gmail.com",
       "copyEmailButton": true,
@@ -40,19 +36,33 @@
     }
   },
 
-  "affiliations": ["Western University", "Lawson Health", "Brain Pacer", "Western MSA", "MSA Hacks 2026"],
+  "affiliations": [
+    "Western University",
+    "HEALab",
+    "Lawson Health",
+    "Brain Pacer",
+    "Western MSA",
+    "MSA Hacks 2026",
+    "Western AI"
+  ],
 
   "work": [
+    {
+      "id": "healab",
+      "org": "Western University",
+      "badge": "HEALab",
+      "role": "Information Science Research Analyst (Internship)",
+      "range": "Oct 2026 – Present · Hybrid · London, Ontario",
+      "scope": "HEALab, Western University — just started."
+    },
     {
       "id": "lawson",
       "org": "Lawson Health Research Institute",
       "badge": "LHRI",
       "logo": "logos/lawson.png",
       "role": "Software Developer Intern",
-      "range": "Sep 2025 – Present",
-      "scope": "Brain Pacer — head-injury/concussion recovery app for St. Joseph's Healthcare London, in trial.",
-      "myPart": "Design/general UX, REST APIs + MongoDB, Git CI/CD and agile workflows, turning user feedback into usable features.",
-      "stack": ["React Native", "JavaScript", "MongoDB", "Firebase", "REST APIs"],
+      "range": "Oct 2025 – May 2026 · London, Ontario",
+      "scope": "Built REST API endpoints (Node.js/Express, MongoDB) for My Brain Pacer, a React Native app tracking head-injury recovery, in trial at St. Joseph's Healthcare London, using Firebase for auth and real-time data exchange. Improved data flow: memoized note, task, and calendar views; loaded dashboard data concurrently; filtered calendar events server-side; persisted Firebase ID tokens for authenticated API calls. Monitored application health and triaged defects across sprints, tracking issues to resolution through structured pull-request review workflows. Gathered requirements from researchers and clinicians, validated prototypes, and wrote detailed root-cause analysis (RCA) summaries for major incidents and milestones. Used Claude and Cursor to speed up development and documented reusable patterns for team adoption.",
       "note": "Code private — happy to discuss approach."
     }
   ],
@@ -64,7 +74,7 @@
       "badge": "UWO",
       "role": "BESc Software Engineering, Minor in Business Administration",
       "range": "2024 – Expected May 2028",
-      "gpa": "GPA 3.7 · Dean's List",
+      "gpa": "GPA 3.7 · Dean's List 2025–26",
       "showGpa": true,
       "coursework": ["Database Management (SQL)", "Data Structures & Algorithms", "SE2203b (UML / JavaFX / Vaadin)"],
       "thisTerm": {
@@ -79,8 +89,9 @@
         ]
       },
       "campus": [
-        "Western MSA — Associate Director of Socials (member 2 years)",
-        "MSA Hacks 2026 exec (sponsorships/logistics)",
+        "Western MSA — Socials Associate Director, Sep 2025 – Present (member 2 years): ran end-to-end logistics for 4 events (150+ attendees), coordinating vendors and venues; analysed student feedback with the exec team to grow attendance ~20% semester over semester.",
+        "MSA Hacks 2026 — organising committee/exec: led sponsorship (secured $2,000 from 4 sponsors) and coordinated budget and overall event logistics.",
+        "Western AI — Developer (volunteer), Oct 2026 – Present · Pico Park.",
         "Youth basketball coaching/mentorship"
       ]
     }
@@ -89,47 +100,61 @@
   "projects": [
     {
       "id": "brain-pacer",
-      "name": "Brain Pacer",
+      "name": "My Brain Pacer",
       "featured": true,
-      "date": "Sep 2025 – Present",
-      "oneLiner": "Recovery tracking for head-injury patients, in trial.",
+      "date": "Oct 2025 – May 2026",
+      "oneLiner": "React Native app tracking head-injury recovery, in trial at St. Joseph's Healthcare London.",
       "context": "Internship @ Lawson",
       "team": "Team of 4",
-      "myPart": "design/general UX, REST APIs + MongoDB, Git CI/CD and agile workflows, turning user feedback into usable features",
-      "tech": ["React Native", "JavaScript", "MongoDB", "Firebase", "REST APIs"],
+      "myPart": "REST APIs (Node.js/Express, MongoDB), data-flow improvements, defect triage, requirements/RCA with clinicians, Claude/Cursor patterns for the team",
+      "tech": ["React Native", "JavaScript", "Node.js/Express", "MongoDB", "Firebase", "REST APIs"],
       "links": {},
       "privateNote": "Code private — happy to discuss approach.",
-      "built": "Design/UX + API/MongoDB features.",
-      "learned": "Turning real user feedback into usable features inside CI/CD + agile."
+      "built": "Built REST API endpoints (Node.js/Express, MongoDB) for My Brain Pacer using Firebase for auth and real-time data exchange. Improved data flow: memoized note, task, and calendar views; loaded dashboard data concurrently; filtered calendar events server-side; persisted Firebase ID tokens for authenticated API calls. Monitored application health and triaged defects across sprints through structured pull-request review workflows. Gathered requirements from researchers and clinicians, validated prototypes, and wrote detailed RCA summaries for major incidents and milestones.",
+      "learned": "Used Claude and Cursor to speed up development and documented reusable patterns for team adoption."
     },
     {
       "id": "analytical-dashboard",
-      "name": "Analytical Dashboard",
+      "name": "Analytical Data Dashboard",
       "featured": false,
       "date": "May 2025",
-      "oneLiner": "Spring Boot + PostgreSQL web service that stores datasets and plots them on a dashboard.",
+      "oneLiner": "Full-stack web service with RESTful endpoints to manage and visualise datasets.",
       "context": "Personal",
       "team": "Solo",
-      "tech": ["Java", "Spring Boot", "Spring Data JPA", "PostgreSQL", "Docker", "REST API"],
+      "tech": ["Java", "Spring Boot", "Spring Data JPA", "PostgreSQL", "Docker", "REST API", "Git"],
       "links": {},
-      "built": "REST endpoints over normalized Postgres via JPA, Dockerised, frontend fetches + plots.",
-      "learned": "The full request trip: frontend → REST → JPA → Postgres → back."
+      "built": "Full-stack web service with RESTful endpoints to manage and visualise datasets; normalised PostgreSQL schemas; queries optimised via Spring Data JPA; containerised with Docker across environments with CI/CD practices; real-time interactive dashboards.",
+      "learned": "The full request trip, frontend fetch → REST → JPA → Postgres → back."
     },
     {
       "id": "blazeways",
       "name": "Blazeways Navigator",
       "featured": false,
       "date": "Jan 2025",
-      "oneLiner": "Wildfire evacuation routing prototype.",
+      "oneLiner": "Real-time wildfire tracking; safe route navigation out of danger zones; safe zone & hospital locations; emergency evacuation requests; emergency services coordination.",
       "context": "Class project",
       "team": "Team of 6",
-      "myPart": "Mapbox API for evacuation routing",
-      "tech": ["TypeScript", "React", "Mapbox API"],
+      "myPart": "Mapbox routing",
+      "tech": ["TypeScript", "React", "Vite", "Mapbox GL", "TanStack Query", "Zustand", "Tailwind CSS"],
       "links": {
         "github": "https://github.com/asilabdul/blazeways-navigator"
       },
-      "built": "Wired Mapbox routing into the prototype.",
+      "built": "Loaded fire-area data, requested Mapbox directions, selected evacuation routes (scaffolded with Lovable, refined in TypeScript).",
       "learned": "First real agile loop — daily standups/retros; final presentation voted best-in-group."
+    },
+    {
+      "id": "journey-to-the-west",
+      "name": "Journey to the West",
+      "featured": false,
+      "date": "Apr 2026",
+      "oneLiner": "Team Unity game — stealth, permadeath, and a boss encounter.",
+      "context": "Team project",
+      "team": "Team project",
+      "myPart": "core gameplay systems in C#",
+      "tech": ["Unity", "C#"],
+      "links": {},
+      "built": "Stealth detection + guard waypoint patrols (guards follow routes, with rules for spotting the player); permadeath system; boss encounter.",
+      "learned": "Integrating my systems with teammates' systems into one game and refining how it plays."
     }
   ],
   "moreProjects": [
@@ -154,22 +179,27 @@
 
   "skills": {
     "lines": [
-      { "label": "TypeScript / Angular", "note": "Comfortable" },
-      { "label": "Java / Spring Boot", "note": "Comfortable · Analytical Dashboard" },
-      { "label": "React Native", "note": "Comfortable · Brain Pacer at Lawson" },
-      { "label": "PostgreSQL / MongoDB", "note": "Comfortable · Analytical Dashboard, Brain Pacer" },
-      { "label": "Git / Docker", "note": "Git: Comfortable · Docker: used on Analytical Dashboard" }
+      { "label": "Languages", "note": "Comfortable · Python · TypeScript/JavaScript · Java · C# · SQL · HTML · CSS" },
+      { "label": "Frameworks & libraries", "note": "Comfortable · React · Next.js · React Native · Node.js/Express · FastAPI · Spring Boot · Unity" },
+      { "label": "Databases", "note": "Comfortable · PostgreSQL · MongoDB · Firebase" },
+      { "label": "Tools", "note": "Comfortable · Git · GitLab · Docker · Linux · AWS · Jira · Mapbox · Firebase Auth" },
+      { "label": "Practices", "note": "Comfortable · Agile Development · TDD · CI/CD · REST API Design · SDLC · Root Cause Analysis" }
     ],
-    "comfortable": ["Angular", "TypeScript", "Java", "Spring Boot", "PostgreSQL", "React Native", "MongoDB", "Git"],
+    "comfortable": ["Python", "TypeScript", "JavaScript", "Java", "C#", "SQL", "HTML", "CSS", "React", "Next.js", "React Native", "Node.js", "Express", "FastAPI", "Spring Boot", "Unity", "PostgreSQL", "MongoDB", "Firebase", "Git", "GitLab", "Docker", "Linux", "Jira", "Mapbox"],
     "learning": ["Database Management", "Cloud (AWS)", "AI/ML"],
-    "curious": ["Kubernetes (studied, not production)"]
+    "curious": ["Kubernetes concepts (studied, not production)"],
+    "aiNote": "AI-assisted dev: Claude / Cursor (documented patterns for my Lawson team)"
   },
 
   "timeline": [
     { "date": "2024", "label": "Started Software Engineering @ Western" },
     { "date": "2025", "label": "First projects / coursework builds" },
-    { "date": "Sep 2025", "label": "Software Developer Intern @ Lawson (Brain Pacer)" },
+    { "date": "Oct 2025 – May 2026", "label": "Software Developer Intern @ Lawson (My Brain Pacer)" },
+    { "date": "Apr 2026", "label": "Journey to the West (Unity game)" },
     { "date": "2026", "label": "MSA Hacks 2026 exec · Western MSA Associate Director of Socials" },
+    { "date": "Jul–Sep 2026", "label": "Day Camp Counselor, ISNA Canada" },
+    { "date": "Oct 2026", "label": "Information Science Research Analyst @ Western (HEALab)" },
+    { "date": "Oct 2026", "label": "Western AI developer (volunteer)" },
     { "date": "Next", "label": "Summer 2027 internship", "future": true },
     { "date": "May 2028", "label": "Graduating (BESc SE + Business Admin minor)", "future": true }
   ],
@@ -177,28 +207,30 @@
   "about": {
     "tenSeconds": [
       "I'm a third-year software engineering student at Western, with a business minor on the side.",
-      "Since September 2025 I've been a software developer intern at Lawson, working on Brain Pacer — an app that tracks how concussion patients recover.",
+      "From Oct 2025 to May 2026 I was a software developer intern at Lawson, working on My Brain Pacer — an app that tracks how concussion patients recover.",
       "That project is why I want to keep building healthcare software, especially around personalized medicine.",
+      "I just started as an Information Science Research Analyst at Western's HEALab, so there's nothing to report from there yet.",
       "Off the keyboard, I coach youth basketball. Hence the court."
     ],
     "community": [
-      "Western MSA (member 2 yrs, Associate Director of Socials)",
-      "MSA Hacks 2026 exec, sponsorships/logistics",
-      "High school MSA co-founder, Student Council VP",
-      "ISNA Canada day camp counselor",
+      "Western MSA — Socials Associate Director, Sep 2025 – Present (member 2 years): ran end-to-end logistics for 4 events (150+ attendees), coordinating vendors and venues; analysed student feedback with the exec team to grow attendance ~20% semester over semester.",
+      "MSA Hacks 2026 — organising committee/exec: led sponsorship (secured $2,000 from 4 sponsors) and coordinated budget and overall event logistics.",
+      "Western AI — Developer (volunteer), Oct 2026 – Present · Pico Park.",
+      "ISNA Canada — Day Camp Counselor, Jul 2026 – Sep 2026, Mississauga, Ontario: mentored and supervised campers daily, led recreational and educational activities, coordinated schedules and daily logistics with fellow counselors and camp leadership.",
+      "Martingrove Collegiate Institute (2020–2024) — Student Council Vice President, MSA Core Executive.",
       "Youth basketball coaching/mentorship"
     ]
   },
 
   "currently": {
-    "term": "Fall 2026 — SE term courses + Brain Pacer at Lawson.",
+    "term": "Fall 2026 — SE courses + HEALab role (just started)",
     "learning": ["Database Management", "Cloud (AWS)", "AI/ML"]
   },
 
   "faq": [
     { "q": "When are you available?", "a": "Summer 2027 internship." },
     { "q": "Where are you based / can you relocate?", "a": "London/Toronto area." },
-    { "q": "Strongest stack?", "a": "Angular/TypeScript, Java Spring Boot, PostgreSQL; React Native at Lawson." },
+    { "q": "Strongest stack?", "a": "TypeScript/JavaScript, Java Spring Boot, PostgreSQL; React Native at Lawson (2025–26)." },
     { "q": "Fastest way to reach you?", "a": "Email (copy button in the footer)." }
   ],
 

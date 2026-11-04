@@ -381,7 +381,7 @@ function skillsSection() {
     <ul class="skill-list reveal">${sk.lines
       .map((s) => `<li tabindex="0"><span class="skill-name">${t(s.label)}</span><span class="skill-note mono">${t(s.note)}</span></li>`)
       .join("")}</ul>
-    <p class="skill-foot mono reveal">Learning: ${sk.learning.map(t).join(sep)} — Curious: ${sk.curious.map(t).join(sep)}</p>
+    <p class="skill-foot mono reveal">Learning: ${sk.learning.map(t).join(sep)} — Curious: ${sk.curious.map(t).join(sep)}${sk.aiNote ? ` — ${t(sk.aiNote)}` : ""}</p>
   </section>`;
 }
 
