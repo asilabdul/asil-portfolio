@@ -10,39 +10,46 @@ const src = join(root, "src");
 const dist = join(root, "dist");
 const data = JSON.parse(await readFile(join(root, "data.json"), "utf8"));
 
-const ASK_RE = /\{\{ASK_ASIL:\s*([\s\S]*?)\}\}/g;
-const isAsk = (v) => typeof v === "string" && v.includes("{{ASK_ASIL");
-
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Escapes text and turns {{ASK_ASIL: ...}} into a visible placeholder chip.
-const t = (s) =>
-  esc(s).replace(ASK_RE, (_, q) => `<mark class="ask" title="placeholder — waiting on Asil">ask asil: ${q}</mark>`);
+// Open questions live in data._todo only; a placeholder in a rendered field fails the build.
+const t = (s) => {
+  if (/\{\{ASK_ASIL/.test(s)) throw new Error(`placeholder in rendered content: ${s} — move it to data._todo`);
+  return esc(s);
+};
 
 const ext = (href) => (/^https?:/.test(href) ? ` target="_blank" rel="noopener"` : "");
 
-// A link that is either real, a visible placeholder, or nothing at all (never a dead link).
+// A link that is either real or nothing at all (never a dead link).
 function link(label, href, cls = "") {
   if (!href) return "";
-  if (isAsk(href)) return `<span class="ask-link ${cls}">${esc(label)} ${t(href)}</span>`;
-  return `<a class="${cls}" href="${esc(href)}"${ext(href)}>${esc(label)}</a>`;
+  return `<a class="${cls}" href="${t(href)}"${ext(href)}>${esc(label)}</a>`;
 }
 
-const emailHref = (e) => (isAsk(e) ? e : `mailto:${e}`);
 const { person, site } = data;
 const L = person.links;
+const mailto = `mailto:${L.email}`;
+const year = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: person.timeZone }).format(new Date());
 
-function emailBlock(extraCls = "") {
-  const mail = link(isAsk(L.email) ? "email" : L.email, emailHref(L.email), extraCls);
-  if (!L.copyEmailButton) return mail;
-  const disabled = isAsk(L.email) ? " disabled" : "";
-  const val = isAsk(L.email) ? "" : esc(L.email);
-  return `${mail} <button class="copy-email js-only" type="button" data-email="${val}"${disabled}>copy email</button>`;
-}
+const copyBtn = () =>
+  L.copyEmailButton ? `<button class="copy-email js-only" type="button" data-email="${esc(L.email)}">Copy email</button>` : "";
 
 const sep = ` <span class="sep" aria-hidden="true">·</span> `;
-const joinLinks = (arr) => arr.filter(Boolean).join(sep);
+const pad = (i) => String(i + 1).padStart(2, "0");
+
+// "(Zone 2 — the paint)" eyebrow for any section the court points at.
+function zoneTag(target) {
+  const z = data.court.zones.find((x) => x.target === target);
+  return z ? `Zone ${z.key} — ${z.label}` : "";
+}
+
+function secHead(id, eyebrow, title, cls = "") {
+  return `<header class="sec-head reveal ${cls}">
+      ${eyebrow ? `<p class="eyebrow">(${esc(eyebrow)})</p>` : ""}
+      <h2 id="h-${id}" class="display" tabindex="-1">${title}</h2>
+    </header>`;
+}
 
 // ---------- court geometry (court units = feet × 10; plane = court + margins) ----------
 const OX = 60, OY = 140, PW = 1060, PH = 780;
@@ -178,214 +185,66 @@ function courtExtras() {
     </div></div></div>`;
 }
 
-// Org logo (decorative, org name sits beside it) or the text badge fallback. Logos must be PNG.
-function badge(item) {
-  if (!item.logo) return `<span class="badge" aria-hidden="true">${esc(item.badge)}</span>`;
+// Org logo on a white square (dark wordmarks), or nothing. Logos must be PNG.
+function logo(item) {
+  if (!item.logo) return "";
   const png = readFileSync(join(src, item.logo));
   const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-  return `<span class="badge has-logo"><img src="${esc(item.logo)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></span>`;
+  return `<span class="row-logo"><img src="${esc(item.logo)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></span>`;
 }
 
-// ---------- sections ----------
-function workSection() {
-  const items = data.work
-    .map(
-      (w) => `<li class="card" id="work-${w.id}">
-      ${badge(w)}
-      <div class="card-body">
-        <p class="card-head"><strong>${esc(w.org)}</strong> — ${esc(w.role)} — <span class="mono date">${esc(w.range)}</span></p>
-        <p>${t(w.oneLiner)}</p>
-        <p>My part: ${t(w.myPart)} <span class="muted">(${t(w.note)})</span></p>
-      </div>
-    </li>`
-    )
-    .join("");
-  return `<section id="work" class="section" aria-labelledby="h-work">
-    <h2 id="h-work" tabindex="-1">work</h2>
-    <ul class="cards">${items}</ul>
-    ${data.workTodo ? `<p class="todo">${t(data.workTodo)}</p>` : ""}
-  </section>`;
-}
-
-function schoolSection() {
-  const items = data.school
-    .map((s) => {
-      let gpa = "";
-      if (s.showGpa === true) gpa = `<p>${t(s.gpa)}</p>`;
-      else if (isAsk(s.showGpa)) gpa = `<p class="todo">${t(s.showGpa)}</p>`;
-      return `<li class="card" id="school-${s.id}">
-      ${badge(s)}
-      <div class="card-body">
-        <p class="card-head"><strong>${esc(s.org)}</strong> — ${esc(s.role)} — <span class="mono date">${esc(s.range)}</span></p>
-        ${gpa}
-        <p><span class="label">coursework highlights</span> ${s.coursework.map(t).join(sep)}</p>
-        <p><span class="label">${esc(s.thisTerm.label)}</span> ${s.thisTerm.courses.map(t).join(sep)}</p>
-        <p><span class="label">campus</span> ${s.campus.map(t).join(sep)}</p>
-      </div>
-    </li>`;
-    })
-    .join("");
-  return `<section id="school" class="section" aria-labelledby="h-school">
-    <h2 id="h-school" tabindex="-1">school</h2>
-    <ul class="cards">${items}</ul>
-  </section>`;
-}
-
-function projectLinks(p) {
-  const l = p.links ?? {};
-  const out = [link("github", l.github), link("live", l.live), link("devpost", l.devpost), link("demo", l.demo)].filter(Boolean);
-  if (p.privateNote) out.unshift(`<span class="muted">${t(p.privateNote)}</span>`);
-  return out.join(sep);
-}
-
-function projectDetail(p) {
-  return `<p class="meta mono">${t(p.context)} · Team: ${t(p.team)}</p>
-    <p class="tech"><span class="label">tech</span> ${p.tech.slice(0, 5).map((x) => `<span class="tag">${t(x)}</span>`).join(" ")}</p>
-    <ul class="bullets">
-      <li><span class="label">what I built</span> ${t(p.built)}</li>
-      <li><span class="label">what broke / learned</span> ${t(p.learned)}</li>
-    </ul>
-    <p class="links">${projectLinks(p)}</p>`;
-}
-
-function projectsSection() {
-  const shots = data.projects
-    .filter((p) => p !== featured)
-    .map(
-      (p) => `<li id="project-${p.id}"><details>
-      <summary><strong>${esc(p.name)}</strong> — ${t(p.oneLiner)}</summary>
-      <div class="detail">${projectDetail(p)}</div>
-    </details></li>`
-    )
-    .join("");
-  const more = data.moreProjects.filter((m) => !m.hidden);
-  const moreHtml = more.length
-    ? `<ul class="plain-list">${more
-        .map((m) => `<li><span class="mono date">${t(m.year)}</span> <strong>${esc(m.name)}</strong> — ${t(m.oneLiner)} <span class="muted">[${t(m.context)}]</span></li>`)
-        .join("")}</ul>`
-    : "";
-  return `<section id="projects" class="section" aria-labelledby="h-projects">
-    <h2 id="h-projects" tabindex="-1">projects</h2>
-    <article class="featured card-lg" id="project-${featured.id}">
-      <p class="eyebrow mono">featured</p>
-      <h3>${esc(featured.name)}</h3>
-      <p>${t(featured.oneLiner)}</p>
-      ${projectDetail(featured)}
-    </article>
-    <ul class="shots">${shots}</ul>
-    <h3 class="sub">more projects</h3>
-    ${moreHtml}
-    ${data.moreProjectsTodo ? `<p class="todo">${t(data.moreProjectsTodo)}</p>` : ""}
-  </section>`;
-}
-
-function experimentsSection() {
-  const ex = data.experiments.slice(0, 3);
-  const body = ex.length
-    ? `<ul class="plain-list">${ex.map((e) => `<li>${link(e.name, e.href)} — ${t(e.oneLiner)}</li>`).join("")}</ul>`
-    : `<p>${t(data.experimentsEmpty)}</p>
-       <p class="muted">currently learning: ${data.currently.learning.map(t).join(sep)}</p>`;
-  return `<section id="experiments" class="section" aria-labelledby="h-experiments">
-    <h2 id="h-experiments" tabindex="-1">experiments</h2>
-    ${body}
-  </section>`;
-}
-
-function timelineSection() {
-  return `<section id="timeline" class="section" aria-labelledby="h-timeline">
-    <h2 id="h-timeline" tabindex="-1">timeline</h2>
-    <ol class="timeline">${data.timeline
-      .map((e) => `<li class="${e.future ? "is-future" : ""}"><span class="mono date">${esc(e.date)}</span><span>${t(e.label)}</span></li>`)
-      .join("")}</ol>
-  </section>`;
-}
-
-function aboutSection() {
-  const a = data.about;
-  const c = data.currently;
-  const sk = a.skills;
-  return `<section id="about" class="section" aria-labelledby="h-about">
-    <h2 id="h-about" tabindex="-1">about</h2>
-    <h3 class="sub">me in 10 seconds${a.tenSecondsDraft ? ` <mark class="ask">draft — asil to approve</mark>` : ""}</h3>
-    <p class="ten">${a.tenSeconds.map(t).join(" ")}</p>
-    <dl class="kv">
-      <dt>currently</dt><dd>${t(c.currentlyTerm)}</dd>
-      <dt>recently</dt><dd>${t(c.recently)}</dd>
-      <dt>learning</dt><dd>${c.learning.map(t).join(sep)}</dd>
-      <dt>building</dt><dd>${t(c.building)}</dd>
-    </dl>
-    <h3 class="sub">skills, honestly</h3>
-    <dl class="kv">
-      <dt>comfortable</dt><dd>${sk.comfortable.map(t).join(sep)} ${isAsk(sk.comfortableConfirmed) ? t(sk.comfortableConfirmed) : ""}</dd>
-      <dt>learning</dt><dd>${c.learning.map(t).join(sep)}</dd>
-      <dt>curious</dt><dd>${sk.curious.map(t).join(sep)}</dd>
-    </dl>
-    <h3 class="sub">community</h3>
-    <ul class="plain-list">${a.community.map((x) => `<li>${t(x)}</li>`).join("")}</ul>
-  </section>`;
-}
-
-function faqSection() {
-  return `<section id="faq" class="section" aria-labelledby="h-faq">
-    <h2 id="h-faq" tabindex="-1">recruiter faq</h2>
-    <div class="faq">${data.faq
-      .slice(0, 4)
-      .map((f) => `<details><summary>${esc(f.q)}</summary><p>${t(f.a)}</p></details>`)
-      .join("")}</div>
-  </section>`;
-}
-
-const updated = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: person.timeZone })
-  .format(new Date())
-  .toLowerCase();
-
-function contactFooter() {
-  return `<footer id="contact" class="section contact" aria-labelledby="h-contact">
-    <h2 id="h-contact" tabindex="-1">contact</h2>
-    <p class="cta">${esc(person.lookingFor)} — best reach: ${emailBlock("email-link")}</p>
-    ${isAsk(person.replyTime) ? `<p class="todo">${t(person.replyTime)}</p>` : person.replyTime ? `<p>${t(person.replyTime)}</p>` : ""}
-    <p class="links">${joinLinks([
-      `<a href="${esc(L.resumePdf)}" target="_blank" rel="noopener" class="resume-link">resume (pdf, updated ${esc(L.resumeUpdated)})</a>`,
-      link("github", L.github),
-      link("linkedin", L.linkedin),
-      link("devpost", L.devpost),
-    ])}</p>
-    <p class="colophon mono">Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in <span data-font-label>${esc(site.fonts)}</span> · Updated ${esc(updated)}</p>
-  </footer>`;
-}
-
-function topbar() {
-  return `<header class="topbar">
-    <a class="brand" href="#top"><span class="brand-name">${esc(person.name.toLowerCase())}</span><span class="brand-rest"> · ${esc(person.shortTitle)}</span></a>
-    <nav class="topnav" aria-label="Primary">
-      <a class="nav-wide" href="#work">work</a>
-      <a class="nav-wide" href="#projects">projects</a>
-      <a class="nav-wide" href="#timeline">timeline</a>
-      <a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">resume <span class="nav-wide-inline">(pdf)</span></a>
-      <a href="#work" class="view-toggle" data-view-toggle>recruiter view</a>
-      <button class="theme-toggle js-only" type="button" aria-label="Toggle dark mode"><span aria-hidden="true">◐</span></button>
-      <button class="font-toggle js-only" type="button" aria-label="Change typeface" data-font-toggle>Aa</button>
+// ---------- header / hero ----------
+function header() {
+  return `<header class="site-header" data-tone="light">
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#timeline">Timeline</a>
     </nav>
-    <p class="clock mono"><span class="visually-hidden">Asil's location and local time: </span><span class="loc-long">${esc(person.location)}</span><span class="loc-short">${esc(person.locationShort)}</span><span class="clock-sep"> — </span><time class="clock-time" data-tz="${esc(person.timeZone)}">ET</time></p>
   </header>`;
 }
 
 function hero() {
+  const [first, ...rest] = person.fullName.split(" ");
+  const names = [first, ...rest].map((n) => `<span>${esc(n)}</span>`).join(" ");
+  const resume = L.resumePdf
+    ? `<a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">Resume ↗<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>`
+    : "";
   return `<section id="top" class="hero" aria-labelledby="h-hero">
-    <h1 id="h-hero">hey, i'm ${esc(person.name.toLowerCase())}</h1>
-    <p class="identity">${t(person.identity)}</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#court" data-tipoff>tip-off → see the court</a>
-      <a class="btn" href="#work" data-recruiter-on>recruiter view → plain list</a>
+    <h1 id="h-hero" class="hero-name">${names}</h1>
+    <div class="hero-side">
+      <p class="hero-intro">${t(person.intro)}</p>
+      <div class="hero-actions">
+        <a class="btn" href="#court" data-tipoff><span class="btn-label">See the court</span><span class="btn-tile" aria-hidden="true">↓</span></a>
+        <a class="text-link" href="#work" data-recruiter-on>Recruiter view → plain list</a>
+      </div>
+      <p class="hero-links mono">${[link("GitHub ↗", L.github), link("LinkedIn ↗", L.linkedin), resume].filter(Boolean).join(sep)}<br>${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
     </div>
-    <p class="hero-links">${joinLinks([link("github", L.github), link("linkedin", L.linkedin), link("devpost", L.devpost), emailBlock()])}</p>
+    <p class="eyebrow hero-eyebrow">(${t(person.eyebrow)})</p>
   </section>`;
 }
 
+function marquee() {
+  const items = data.affiliations.map((a) => `<li>${esc(a)}</li>`).join("");
+  return `<div class="marquee" role="region" aria-label="Where I've been">
+    <p class="eyebrow marquee-label" aria-hidden="true">(Where I've been)</p>
+    <div class="marquee-viewport">
+      <div class="marquee-inner">
+        <ul class="marquee-track">${items}</ul>
+        <ul class="marquee-track" aria-hidden="true">${items}</ul>
+      </div>
+    </div>
+  </div>`;
+}
+
 function courtSection() {
-  return `<section id="court" class="court-band" aria-labelledby="h-court">
-    <h2 id="h-court" class="visually-hidden">the court — visual navigation</h2>
-    <p class="court-hint mono">click a zone to jump <span class="hint-3d">· drag to look around</span> · <a href="#work" data-recruiter-on>skip to the list</a> <button class="reset-view" type="button" hidden>reset view</button></p>
+  return `<section id="court" class="court-band ink" data-chapter="dark" aria-labelledby="h-court">
+    <header class="sec-head reveal">
+      <p class="eyebrow">(The court — visual navigation)</p>
+      <h2 id="h-court" class="display court-title"><span class="solid">The court</span> <span class="outline">is the menu.</span></h2>
+    </header>
+    <p class="court-hint mono">Click a zone to jump <span class="hint-3d">· drag to look around</span> · <a href="#work" data-recruiter-on>skip to the list</a> <button class="reset-view" type="button" hidden>Reset view</button></p>
     <div class="court-stage" data-mode="auto">
       <div class="court-plane" style="--pw:${PW};--ph:${PH}">
         ${courtSvg()}
@@ -398,8 +257,231 @@ function courtSection() {
   </section>`;
 }
 
+// ---------- sections ----------
+function workSection() {
+  const items = data.work
+    .map(
+      (w, i) => `<li class="row reveal" id="work-${w.id}">
+        <span class="row-index mono">${pad(i)}</span>
+        <div class="row-main">
+          <h3 class="row-title">${t(w.org)}</h3>
+          <p class="row-scope">${t(w.scope)}</p>
+        </div>
+        <p class="row-meta mono"><span>${t(w.role)}</span><span>${t(w.range)}</span></p>
+        ${logo(w)}
+      </li>`
+    )
+    .join("");
+  return `<section id="work" class="section" aria-labelledby="h-work">
+    ${secHead("work", zoneTag("#work"), "Work")}
+    <ol class="rows">${items}</ol>
+  </section>`;
+}
+
+function schoolSection() {
+  const s = data.school[0];
+  const courses = s.thisTerm.courses.map((c) => `<li><span class="code">${t(c.code)}</span> <span>${t(c.name)}</span></li>`).join("");
+  return `<section id="school" class="section" aria-labelledby="h-school">
+    ${secHead("school", zoneTag("#school"), "School")}
+    <ol class="rows">
+      <li class="row reveal" id="school-${s.id}">
+        <span class="row-index mono">01</span>
+        <div class="row-main">
+          <h3 class="row-title">${t(s.org)}</h3>
+          ${s.showGpa === true ? `<p class="row-scope">${t(s.gpa)}</p>` : ""}
+        </div>
+        <p class="row-meta mono"><span>${t(s.role)}</span><span>${t(s.range)}</span></p>
+      </li>
+    </ol>
+    <div class="split reveal">
+      <h3 class="eyebrow">(Coursework highlights)</h3>
+      <ul class="lines">${s.coursework.map((c) => `<li>${t(c)}</li>`).join("")}</ul>
+    </div>
+    <div class="split reveal">
+      <h3 class="eyebrow">(${t(s.thisTerm.label)})</h3>
+      <ul class="course-grid mono">${courses}</ul>
+    </div>
+    <div class="split reveal">
+      <h3 class="eyebrow">(Campus)</h3>
+      <ul class="lines">${s.campus.map((c) => `<li>${t(c)}</li>`).join("")}</ul>
+    </div>
+  </section>`;
+}
+
+function projectLinks(p) {
+  const l = p.links ?? {};
+  const out = [link("GitHub ↗", l.github), link("Live ↗", l.live), link("Devpost ↗", l.devpost), link("Demo ↗", l.demo)].filter(Boolean);
+  if (p.privateNote) out.unshift(`<span>${t(p.privateNote)}</span>`);
+  return out.length ? `<p class="project-links mono">${out.join(sep)}</p>` : "";
+}
+
+function projectRow(p, i) {
+  const team = p.myPart ? `${t(p.team)} — my part: ${t(p.myPart)}` : t(p.team);
+  return `<li class="project reveal${p === featured ? " is-featured" : ""}" id="project-${p.id}">
+      <div class="project-lead">
+        <span class="row-index mono">${pad(i)}</span>
+        <h3 class="project-name">${t(p.name)}</h3>
+        <p class="project-oneliner">${t(p.oneLiner)}</p>
+      </div>
+      <div class="project-facts">
+        <p class="project-date">${t(p.date)}</p>
+        <dl class="facts mono">
+          <div><dt>Context</dt><dd>${t(p.context)}</dd></div>
+          <div><dt>Team</dt><dd>${team}</dd></div>
+          <div><dt>Tech</dt><dd>${p.tech.map(t).join(sep)}</dd></div>
+        </dl>
+        <dl class="facts lessons">
+          <div><dt class="mono">What I built</dt><dd>${t(p.built)}</dd></div>
+          <div><dt class="mono">What broke / learned</dt><dd>${t(p.learned)}</dd></div>
+        </dl>
+        ${projectLinks(p)}
+      </div>
+    </li>`;
+}
+
+function projectsSection() {
+  const ordered = [featured, ...data.projects.filter((p) => p !== featured)];
+  const more = data.moreProjects.filter((m) => !m.hidden);
+  const moreHtml = more.length
+    ? `<div class="split reveal"><h3 class="eyebrow">(More projects)</h3><ul class="lines">${more
+        .map((m) => `<li><span class="mono">${t(m.year)}</span> ${t(m.name)} — ${t(m.oneLiner)} <span class="muted">(${t(m.context)})</span></li>`)
+        .join("")}</ul></div>`
+    : "";
+  return `<section id="projects" class="section" aria-labelledby="h-projects">
+    ${secHead("projects", zoneTag("#projects"), "Projects")}
+    <ol class="projects">${ordered.map(projectRow).join("")}</ol>
+    ${moreHtml}
+  </section>`;
+}
+
+function experimentsSection() {
+  const ex = data.experiments.slice(0, 3);
+  const body = ex.length
+    ? `<ul class="lines">${ex.map((e) => `<li>${link(e.name, e.href)} — ${t(e.oneLiner)}</li>`).join("")}</ul>`
+    : `<div><p class="lead">${t(data.experimentsEmpty)}</p>
+       <p class="mono muted">Currently learning: ${data.currently.learning.map(t).join(sep)}</p></div>`;
+  return `<section id="experiments" class="section section-sm" aria-labelledby="h-experiments">
+    <div class="split reveal">
+      <header>
+        <p class="eyebrow">(${esc(zoneTag("#experiments"))})</p>
+        <h2 id="h-experiments" class="display display-sm" tabindex="-1">Experiments</h2>
+      </header>
+      ${body}
+    </div>
+  </section>`;
+}
+
+function skillsSection() {
+  const sk = data.skills;
+  return `<section id="skills" class="section ink skills" data-chapter="dark" aria-labelledby="h-skills">
+    <header class="sec-head reveal">
+      <p class="eyebrow">(What I work with)</p>
+      <h2 id="h-skills" class="visually-hidden" tabindex="-1">Skills, honestly</h2>
+    </header>
+    <ul class="skill-list reveal">${sk.lines
+      .map((s) => `<li tabindex="0"><span class="skill-name">${t(s.label)}</span><span class="skill-note mono">${t(s.note)}</span></li>`)
+      .join("")}</ul>
+    <p class="skill-foot mono reveal">Learning: ${sk.learning.map(t).join(sep)} — Curious: ${sk.curious.map(t).join(sep)}</p>
+  </section>`;
+}
+
+function timelineSection() {
+  return `<section id="timeline" class="section" aria-labelledby="h-timeline">
+    ${secHead("timeline", zoneTag("#timeline"), "Timeline")}
+    <ol class="process">${data.timeline
+      .map(
+        (e) => `<li class="process-row reveal${e.future ? " is-future" : ""}">
+        <span class="process-date">${t(e.date)}</span>
+        <span class="process-label">${t(e.label)}${e.future ? ` <span class="visually-hidden">(upcoming)</span>` : ""}</span>
+      </li>`
+      )
+      .join("")}</ol>
+  </section>`;
+}
+
+function aboutSection() {
+  const a = data.about;
+  const c = data.currently;
+  const defs = [
+    ["Currently", c.term],
+    ["Recently", c.recently],
+    ["Learning", c.learning?.join(" · ")],
+    ["Building", c.building],
+  ].filter(([, v]) => v);
+  return `<section id="about" class="section" aria-labelledby="h-about">
+    ${secHead("about", zoneTag("#about"), "About")}
+    <p class="about-lead reveal">${a.tenSeconds.map(t).join(" ")}</p>
+    <dl class="defs mono reveal" style="--cols:${defs.length}">${defs
+      .map(([k, v]) => `<div><dt>(${esc(k)})</dt><dd>${t(v)}</dd></div>`)
+      .join("")}</dl>
+    <div class="split reveal">
+      <h3 class="eyebrow">(Community)</h3>
+      <ul class="lines">${a.community.map((x) => `<li>${t(x)}</li>`).join("")}</ul>
+    </div>
+  </section>`;
+}
+
+function faqSection() {
+  return `<section id="faq" class="section" aria-labelledby="h-faq">
+    <div class="split split-faq">
+      <header class="reveal">
+        <p class="eyebrow">(Recruiter FAQ)</p>
+        <h2 id="h-faq" class="display display-sm" tabindex="-1">Four quick answers.</h2>
+      </header>
+      <div class="faq reveal">${data.faq
+        .slice(0, 4)
+        .map((f) => `<details><summary><span>${t(f.q)}</span><span class="faq-icon" aria-hidden="true"></span></summary><p>${t(f.a)}</p></details>`)
+        .join("")}</div>
+    </div>
+  </section>`;
+}
+
+function footer() {
+  const nav = [
+    ["Work", "#work"],
+    ["Projects", "#projects"],
+    ["Timeline", "#timeline"],
+    ["About", "#about"],
+  ];
+  return `<footer id="contact" class="site-footer ink" data-chapter="dark" aria-labelledby="h-contact">
+    <p class="eyebrow">(${t(person.lookingFor)})</p>
+    <h2 id="h-contact" class="footer-cta" tabindex="-1"><a href="${esc(mailto)}"><span>Let's build</span> <span>something</span> <span>real <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
+    <p class="footer-email mono">${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
+    <div class="footer-cols">
+      <div>
+        <h3 class="eyebrow">(Nav)</h3>
+        <ul>${nav.map(([l, h]) => `<li><a href="${h}">${l} →</a></li>`).join("")}
+          <li><a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">Resume (PDF) ↗</a></li>
+          <li><a href="#work" class="view-toggle-inline" data-view-toggle>Recruiter view</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="eyebrow">(Details)</h3>
+        <ul>
+          <li class="mono">${esc(person.location)} — <time class="clock-time" data-tz="${esc(person.timeZone)}" data-seconds>ET</time></li>
+          ${person.details.map((d) => `<li>${t(d)}</li>`).join("")}
+          <li><button class="theme-toggle text-btn js-only" type="button">Toggle dark mode</button></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="eyebrow">(Socials)</h3>
+        <ul>
+          <li>${link("GitHub ↗", L.github)}</li>
+          <li>${link("LinkedIn ↗", L.linkedin)}</li>
+          <li>${link("Email ↗", mailto)}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar mono">
+      <a href="#top">Back to top ↑</a>
+      <span>© ${year} ${esc(person.fullName)}</span>
+      <span class="colophon">Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in ${t(site.fonts)}</span>
+    </div>
+  </footer>`;
+}
+
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Figtree:wght@400;500;700&amp;family=Manrope:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Newsreader:opsz,wght@16..72,400;16..72,500;16..72,600&amp;display=optional";
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">
@@ -414,7 +496,7 @@ const html = `<!doctype html>
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter");var f=localStorage.getItem("font");if(f)d.dataset.font=f}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter")}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
@@ -423,22 +505,24 @@ const html = `<!doctype html>
 <script type="module" src="main.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#work">skip to content</a>
-${topbar()}
+<a class="skip-link" href="#work">Skip to content</a>
+${header()}
 <main id="main">
 ${hero()}
+${marquee()}
 ${courtSection()}
 <div class="content">
 ${workSection()}
 ${schoolSection()}
 ${projectsSection()}
 ${experimentsSection()}
+${skillsSection()}
 ${timelineSection()}
 ${aboutSection()}
 ${faqSection()}
 </div>
 </main>
-${contactFooter()}
+${footer()}
 </body>
 </html>
 `;
@@ -472,7 +556,13 @@ if (broken.length) {
   process.exit(1);
 }
 
-const asks = new Set();
-JSON.stringify(data).replace(/\{\{ASK_ASIL:\s*(.*?)\}\}/g, (_, q) => asks.add(q.replace(/\\"/g, '"')));
-console.log(`built dist/ — ${asks.size} ASK_ASIL placeholders still open:`);
-for (const q of asks) console.log(`  - ${q}`);
+// No draft notes or placeholders may reach the page.
+const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+const leaks = visible.match(/ask asil|ASK_ASIL|\bdraft\b|\bplaceholder\b|coming soon|\bdevpost\b/gi);
+if (leaks) {
+  console.error(`draft text on the page: ${[...new Set(leaks)].join(", ")}`);
+  process.exit(1);
+}
+
+console.log(`built dist/ — ${data._todo.length - 1} open questions in data._todo (not rendered):`);
+for (const q of data._todo.slice(1)) console.log(`  - ${q}`);

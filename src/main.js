@@ -1,4 +1,5 @@
 const root = document.documentElement;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const store = {
   get(k) {
     try {
@@ -14,74 +15,102 @@ const store = {
   },
 };
 
-// ---------- live clock (America/Toronto, no API) ----------
-const timeEl = document.querySelector(".clock-time");
-if (timeEl) {
-  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: timeEl.dataset.tz, hour: "numeric", minute: "2-digit" });
-  const tick = () => {
-    const now = new Date();
-    timeEl.textContent = fmt.format(now);
-    timeEl.dateTime = now.toISOString();
-  };
+// ---------- live clocks (America/Toronto, no API); data-seconds ticks every second ----------
+const clocks = [...document.querySelectorAll(".clock-time")].map((el) => ({
+  el,
+  fmt: new Intl.DateTimeFormat("en-US", {
+    timeZone: el.dataset.tz,
+    hour: "numeric",
+    minute: "2-digit",
+    ...("seconds" in el.dataset ? { second: "2-digit" } : {}),
+  }),
+}));
+function tick() {
+  const now = new Date();
+  for (const { el, fmt } of clocks) {
+    el.textContent = fmt.format(now);
+    el.dateTime = now.toISOString();
+  }
+}
+if (clocks.length) {
   tick();
   setTimeout(() => {
     tick();
-    setInterval(tick, 60_000);
-  }, 60_000 - (Date.now() % 60_000) + 50);
+    setInterval(tick, 1000);
+  }, 1000 - (Date.now() % 1000) + 20);
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && tick());
 }
 
 // ---------- theme ----------
-const themeBtn = document.querySelector(".theme-toggle");
+const themeBtns = document.querySelectorAll(".theme-toggle");
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const currentTheme = () => root.dataset.theme || (darkQuery.matches ? "dark" : "light");
-function syncThemeBtn() {
-  if (!themeBtn) return;
+function syncThemeBtns() {
   const next = currentTheme() === "dark" ? "light" : "dark";
-  themeBtn.setAttribute("aria-label", `Switch to ${next} theme`);
-  themeBtn.title = `Switch to ${next} theme`;
+  themeBtns.forEach((btn) => {
+    btn.setAttribute("aria-label", `Switch to ${next} theme`);
+    btn.title = `Switch to ${next} theme`;
+    if (btn.classList.contains("text-btn")) btn.textContent = `Switch to ${next} theme`;
+  });
 }
-if (themeBtn) {
-  syncThemeBtn();
-  themeBtn.addEventListener("click", () => {
+syncThemeBtns();
+themeBtns.forEach((btn) =>
+  btn.addEventListener("click", () => {
     const next = currentTheme() === "dark" ? "light" : "dark";
     root.dataset.theme = next;
     store.set("theme", next);
-    syncThemeBtn();
-  });
-  darkQuery.addEventListener("change", syncThemeBtn);
-}
+    syncThemeBtns();
+    syncHeader();
+  })
+);
+darkQuery.addEventListener("change", syncThemeBtns);
 
-// ---------- typeface (cycle 7 clean and editorial pairings; pick stays in localStorage) ----------
-const FONTS = [
-  { id: "editorial", label: "Newsreader copy + DM Sans UI" },
-  { id: "dm-sans", label: "DM Sans" },
-  { id: "figtree", label: "Figtree" },
-  { id: "manrope", label: "Manrope" },
-  { id: "inter", label: "Inter" },
-  { id: "plex", label: "IBM Plex Sans" },
-  { id: "jakarta", label: "Plus Jakarta Sans" },
-];
-const fontBtn = document.querySelector("[data-font-toggle]");
-const fontLabel = document.querySelector("[data-font-label]");
-const currentFont = () => FONTS.find((f) => f.id === root.dataset.font) ?? FONTS[0];
-function syncFont() {
-  const { id, label } = currentFont();
-  root.dataset.font = id;
-  if (fontLabel) fontLabel.textContent = label;
-  if (!fontBtn) return;
-  const next = FONTS[(FONTS.findIndex((f) => f.id === id) + 1) % FONTS.length];
-  fontBtn.setAttribute("aria-label", `Typeface: ${label}. Switch to ${next.label}`);
-  fontBtn.title = `Typeface: ${label}`;
+// ---------- header: links and scrim invert over black chapters ----------
+const header = document.querySelector(".site-header");
+const chapters = [...document.querySelectorAll("[data-chapter]")];
+let headerQueued = false;
+function syncHeader() {
+  headerQueued = false;
+  if (!header) return;
+  const y = header.offsetHeight / 2;
+  const over = chapters.find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.top <= y && r.bottom > y;
+  });
+  const dark = !!over && getComputedStyle(over).getPropertyValue("--chapter").trim() === "dark";
+  header.dataset.tone = dark ? "dark" : "light";
 }
-if (fontBtn) {
-  syncFont();
-  fontBtn.addEventListener("click", () => {
-    const i = FONTS.findIndex((f) => f.id === currentFont().id);
-    const next = FONTS[(i + 1) % FONTS.length];
-    root.dataset.font = next.id;
-    store.set("font", next.id);
-    syncFont();
+const queueHeader = () => {
+  if (headerQueued) return;
+  headerQueued = true;
+  requestAnimationFrame(syncHeader);
+};
+addEventListener("scroll", queueHeader, { passive: true });
+addEventListener("resize", queueHeader);
+syncHeader();
+
+// ---------- scroll reveal (skipped entirely with reduced motion) ----------
+const reveals = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window && !reduceMotion.matches && reveals.length) {
+  const revealIO = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("is-in");
+        revealIO.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+  );
+  reveals.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) el.classList.add("is-in");
+    else revealIO.observe(el);
+  });
+  root.classList.add("motion");
+  reduceMotion.addEventListener("change", () => {
+    reveals.forEach((el) => el.classList.add("is-in"));
+    root.classList.remove("motion");
   });
 }
 
@@ -93,7 +122,7 @@ function syncViewToggles(on) {
   viewToggles.forEach((el) => {
     el.setAttribute("role", "button");
     el.setAttribute("aria-pressed", String(on));
-    el.textContent = on ? "court view" : "recruiter view";
+    el.textContent = on ? "Court view" : "Recruiter view";
     el.setAttribute("href", on ? "#court" : "#work");
   });
 }
@@ -103,6 +132,7 @@ function setRecruiter(on) {
   store.set("view", on ? "recruiter" : "court");
   syncViewToggles(on);
   if (!on) loadCourt();
+  queueHeader();
 }
 syncViewToggles(isRecruiter());
 
@@ -138,7 +168,8 @@ document.querySelectorAll("[data-tipoff]").forEach((el) =>
     e.preventDefault();
     if (isRecruiter()) setRecruiter(false);
     loadCourt().then((court) => court?.tipOff());
-    document.getElementById("court")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = document.querySelector(".court-stage") ?? document.getElementById("court");
+    target?.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
   })
 );
 
@@ -158,27 +189,25 @@ if (band && "IntersectionObserver" in window) {
 
 // ---------- copy email ----------
 document.querySelectorAll(".copy-email").forEach((btn) => {
+  const label = btn.textContent;
   btn.setAttribute("aria-live", "polite");
-  if (btn.disabled) {
-    btn.title = "email not added yet";
-    return;
-  }
   btn.addEventListener("click", async () => {
     const email = btn.dataset.email;
     try {
       await navigator.clipboard.writeText(email);
-      btn.textContent = "copied ✓";
+      btn.textContent = "Copied ✓";
     } catch {
       btn.textContent = email;
     }
-    setTimeout(() => (btn.textContent = "copy email"), 1800);
+    setTimeout(() => (btn.textContent = label), 1800);
   });
 });
 
-// ---------- print: open collapsed details ----------
+// ---------- print: open collapsed details, show everything ----------
 let opened = [];
 addEventListener("beforeprint", () => {
   opened = [...document.querySelectorAll("details:not([open])")];
   opened.forEach((d) => (d.open = true));
+  reveals.forEach((el) => el.classList.add("is-in"));
 });
 addEventListener("afterprint", () => opened.forEach((d) => (d.open = false)));

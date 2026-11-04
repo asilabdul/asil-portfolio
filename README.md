@@ -1,30 +1,30 @@
 # asil — portfolio
 
-A hanzpo-style one-pager (work / school / projects / experiments / timeline) with one twist: a small basketball court you can tip off into. Court zones are navigation. A plain recruiter view is always one click away, and the whole site works with JavaScript off.
+An editorial one-pager (work / school / projects / skills / timeline / about / FAQ) with one twist: a basketball court you can use as the menu. Court zones are navigation. A plain recruiter view is always one click away, and the whole site works with JavaScript off.
 
-## Open placeholders (ASK_ASIL)
+Visual system: full-width bone pages alternating with true-black chapters (the court, skills, footer), one neo-grotesque sans, a mono for labels, film grain, 1px hairlines, sharp corners. Orange is rationed to the court and tiny active states.
 
-> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.** The current PDF is for local preview only. The reminder is also tracked as `person.links.resumeTodo` in `data.json`, so it shows up in the `node build.mjs` placeholder list on every build; delete that line once the new PDF is in.
+## Open questions (`data._todo`)
 
-Everything Asil hasn't confirmed yet is a `{{ASK_ASIL: ...}}` string in `data.json`. It renders on the page as a dashed orange chip, never as a fake value or a dead link. `node build.mjs` prints the current list (repeated questions are counted once). 14 are still open:
+> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.** The current PDF is for local preview only.
 
-- **resume PDF without the phone number** (see above; `person.links.resumeTodo` is a reminder only and isn't rendered)
-- Devpost URL
-- reply-time promise for the contact CTA (only if true)
-- other work or co-op terms
+Nothing unconfirmed is ever rendered. Open questions live in the `_todo` array at the top of `data.json`, and `node build.mjs` prints them on every build. If a fact is missing, the matching UI is simply left out (no placeholder chip, no "coming soon"). Currently open:
+
+- resume PDF without the phone number (see above)
+- Devpost URL (Devpost is omitted everywhere until it exists)
+- reply-time promise for the contact block, only if true
+- other work / co-op terms
 - Brain Pacer: public demo/poster link if permitted
-- more projects (class / hackathon / personal) and OK to list coursework (`moreProjects` entries are `"hidden": true` until approved)
+- more projects, and OK to list coursework (`moreProjects` entries stay `"hidden": true`)
+- iSky year
 - confirm the "comfortable" skills list
-- building now, last term
-- iSky year (`moreProjects`, hidden)
-- FAQ: exact Summer 2027 months, location preference (Toronto / London / Remote)
-- custom domain, if any (`site.domain`, not rendered; nothing registered)
+- building now / last term (the About grid's "Building" and "Recently" columns appear once `currently.building` / `currently.recently` exist)
+- FAQ: exact Summer 2027 months, location preference
+- Python (in the redesign brief's skills list, but not in the real content)
+- custom domain, if any
 - any project to hide
-- the "me in 10 seconds" paragraph is a draft from the handoff facts; set `about.tenSecondsDraft` to `false` once approved
 
-Filled so far: GitHub (`https://github.com/asilabdul`), LinkedIn (`https://www.linkedin.com/in/asilabdul`), GPA shown publicly (`showGpa: true`), hosting = Vercel (`site.hostedOn`), public email (`asilabdul30@gmail.com`, so the copy-email button is live), currently learning (database management, cloud (AWS), AI/ML; AWS is learning only, so it was dropped from `curious`), Brain Pacer team size (team of 4 developers), and the Analytical Dashboard and Blazeways write-ups (one-liner, tech, built / learned; Blazeways team of 6 + GitHub repo), project contexts (Analytical Dashboard: personal, solo; Blazeways: class project, no course code given). The project facts come from the resume and Asil's October 2026 technical-experience brief; neither has a public dashboard repo, so its links are empty. No avatar — Asil asked it off.
-
-Location text in the top bar is static `London, ON` (`person.location`); change it there if Asil prefers Toronto.
+Delete a line from `_todo` once it's answered.
 
 ## Run it
 
@@ -36,7 +36,13 @@ node serve.mjs      # serves dist/ on http://localhost:4173 (gzip on, like the r
 npm run dev         # both
 ```
 
-The build fails if any internal anchor or local file link is broken.
+The build fails if:
+
+- any internal anchor or local file link is broken;
+- the visible text contains `ask asil`, `ASK_ASIL`, `draft`, `placeholder`, `coming soon` or `devpost`;
+- any rendered value still contains a `{{ASK_ASIL: ...}}` string.
+
+When a real Devpost link exists, remove `devpost` from the leak-check pattern in `build.mjs` (search for `coming soon`) before adding it.
 
 Testing the court: add `?court=3d`, `?court=portrait` or `?court=flat` to force a mode.
 
@@ -44,55 +50,54 @@ Testing the court: add `?court=3d`, `?court=portrait` or `?court=flat` to force 
 
 All content lives in **`data.json`**. Rendering reads only from it.
 
-- **Fill a placeholder:** replace the whole `{{ASK_ASIL: ...}}` string with the real value, e.g. `"github": "https://github.com/..."`. Links that are empty strings are simply not rendered.
-- **Swap the resume:** drop the new PDF at `src/Asil_Resume.pdf` (or change `person.links.resumePdf` and put the file in `src/`), and update `person.links.resumeUpdated` (e.g. `"jan 2027"`). Note the PDF is public: anything in it (phone number, emails) is public too.
-- **Add a project:** add an object to `projects` with `id`, `name`, `oneLiner`, `context` (`Class SE____` / `Hackathon ____ 36h` / `Internship @ ...` / `Personal`), `team`, `tech` (3–5 items; extra items are cut), `links` (`github` / `live` / `devpost` — only real ones), `built`, `learned`. The first `featured: true` project gets the big card; the first three projects become the three shots on the court's three-point arc. Smaller things go in `moreProjects` (`name`, `year`, `context`, `oneLiner`, `hidden`).
-- **Add a term / job:** add an object to `work` (`org`, `badge`, `role`, `range` like `may – aug 2027`, `oneLiner`, `myPart`, `note`) and a line to `timeline`. Clear `workTodo` when there's nothing left to ask.
-- **Experiments:** add up to 3 `{ "name", "href", "oneLiner" }` objects to `experiments`; the "shootaround coming soon" message disappears automatically.
+- **Identity:** `person.fullName` is the hero H1 (one word per line). `person.intro` is the hero paragraph, `person.eyebrow` the label under it, `person.lookingFor` the footer eyebrow. `affiliations` feeds the marquee.
+- **Swap the resume:** drop the new PDF at `src/Asil_Resume.pdf` (or change `person.links.resumePdf` and put the file in `src/`), and update `person.links.resumeUpdated` (e.g. `"Jan 2027"`). The PDF is public: anything in it is public too.
+- **Add a project:** add an object to `projects` with `id`, `name`, `date` (shown large on the right), `oneLiner`, `context`, `team`, optional `myPart`, `tech`, `links` (`github` / `live` / `demo` — only real ones), `built`, `learned`, optional `privateNote`. The first `featured: true` project gets the larger row; the first three projects become the three shots on the court's three-point arc. Projects are always open (no collapsed details).
+- **Add a term / job:** add an object to `work` (`org`, `role`, `range`, `scope`, optional `logo`) and a line to `timeline`. The row shows only the one-line `scope`; `myPart`, `stack` and `note` are kept in the data but not rendered. Timeline entries with `"future": true` render grey/outlined.
+- **Courses:** `school[0].thisTerm.courses` is a list of `{ "code", "name" }` objects (two-column mono grid). Campus items are plain strings in `campus`.
+- **Skills:** `skills.lines` is the big list (`label` + `note` shown on hover/focus/tap). `skills.learning` and `skills.curious` form the mono line under it.
+- **Experiments:** add up to 3 `{ "name", "href", "oneLiner" }` objects to `experiments`; `experimentsEmpty` is shown while there are none.
+- **FAQ:** `faq` is a list of `{ "q", "a" }`.
 - **Court zones:** labels, target sections and keyboard shortcuts are in `court.zones`.
 
 ## How it's built
 
-- `build.mjs` — renders `data.json` into a static `dist/index.html` (all content is real HTML, so it works with JS disabled), generates the court SVG, copies assets, checks links, lists placeholders.
-- `src/main.js` — live clock (`Intl.DateTimeFormat`, `America/Toronto`, no API), theme toggle, recruiter-view toggle (persists in `localStorage`), copy email, lazy-loads the court.
-- `src/court.js` — isolated court module, loaded only when the court nears the viewport or on tip-off. If it throws, the flat SVG court (already working links) stays.
-- `src/styles.css` — everything visual.
+- `build.mjs` — renders `data.json` into a static `dist/index.html` (all content is real HTML, so it works with JS disabled), generates the court SVG, copies assets, checks links and leaked placeholder text, prints `_todo`.
+- `src/main.js` — live clocks (`Intl.DateTimeFormat`, `America/Toronto`, no API; the footer one shows seconds), theme toggles, recruiter-view toggles (persist in `localStorage`), header tone inversion over black chapters, scroll fade-rise, copy email, lazy-loads the court.
+- `src/court.js` — isolated court module, loaded only when the court nears the viewport or on "See the court". If it throws, the flat SVG court (already working links) stays.
+- `src/styles.css` — everything visual. Palette tokens: `--page-*` (bone) and `--ink-*` (black chapters); any element with `data-chapter="dark"` flips the header.
+- `font-lab.mjs` — optional local typeface comparison page (`npm run lab`).
 
 ### Decisions worth knowing
 
-- **CSS-3D instead of Three.js.** The handoff allowed "lightweight Three.js or CSS-3D". The court is one SVG of real `<a>` links; on desktop it's tilted into a 3D diorama with CSS perspective (hoops, backboards and rims are small upright elements, the ball and labels always face the camera). Result: ~12 KB of court JS (about 4 KB gzipped) instead of ~150 KB, no WebGL dependency at all, and the hotspots are real links for keyboards and screen readers. The fallback chain is: 3D on desktop → rotated top-down SVG on phones (≤760 px, CSS-only, ≥44 px targets) → flat SVG if JS is off or the module fails.
-- **Reduced motion** keeps the tilted court but removes the tip-off reveal, camera moves and the ball shot. (Windows with "animation effects" off counts as reduced motion.)
+- **CSS-3D instead of Three.js.** The court is one SVG of real `<a>` links; on desktop it's tilted into a 3D diorama with CSS perspective. ~12 KB of court JS, no WebGL, and the hotspots are real links for keyboards and screen readers. Fallback chain: 3D on desktop → rotated top-down SVG on phones (≤760 px, ≥44 px targets) → flat SVG if JS is off or the module fails.
+- **Reduced motion** keeps the tilted court but removes the tip-off reveal, camera moves, drag and the ball shot; the marquee stops and wraps; sections don't fade in. (Windows with "animation effects" off counts as reduced motion.)
 - **Wheel zoom is skipped** so the court never traps page scroll. Drag orbits ±20°.
-- **Fonts:** default uses Newsreader for headings and narrative copy, with DM Sans for UI and supporting labels, taking an editorial cue from Isa de Burgh's portfolio. The **Aa** button cycles seven typefaces and updates headings, body copy, navigation, buttons, labels, tags, and court chips together. Choice persists in `localStorage` and is named in the footer.
-- **No status pill**, no analytics, no skill bars.
+- **Fonts:** Inter Tight (display + body) and JetBrains Mono (labels, dates, tags, court chips, clock), from Google Fonts. No serif, no font toggle.
+- **No status pill**, no analytics, no skill bars, no testimonials, no custom cursor, no scroll-jacking.
 
 ## Deploy
 
 > **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.**
 
-Asil chose **Vercel**. GitHub Pages also works:
+Asil chose **Vercel**: import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`.
 
-**GitHub Pages:** push to a GitHub repo, then Settings → Pages → Source: **GitHub Actions**. `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main`.
-
-**Vercel:** import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`.
+**GitHub Pages** also works: Settings → Pages → Source: **GitHub Actions**. `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main`.
 
 Custom domain: add it in the host's settings (and a `CNAME` file in `src/` + copy it in `build.mjs` for Pages). Nothing has been registered.
 
-## QA checklist (handoff §11)
+## QA checklist (redesign brief §8)
 
 | Check | Status |
 | --- | --- |
-| Content matches §2, every ASK_ASIL visibly placeholdered, nothing invented | pass |
-| Recruiter reaches identity, resume (1 click from top bar), email + copy, 3 projects in ≤30 s without the court | pass — all three projects have context and team filled |
-| Live location + time in top bar, America/Toronto, no API key, legible on mobile | pass |
-| Recruiter view hides court, persists, prints cleanly | pass (print styles in place; print preview not checked by eye) |
-| Tip-off ≤1.5 s, skippable, reduced-motion static, failure → SVG court with working hotspots | pass (no WebGL used; JS-off / module-failure path checked) |
-| All court zones clickable, keyboard accessible (Tab, 1–7, Esc → recruiter view), labelled, scroll to section | pass |
-| 375 px: top-down SVG court, tap targets ≥44 px, no horizontal scroll, usable top bar | pass |
-| JS disabled: all sections readable, links work | pass |
-| No broken links | pass for internal links (build-enforced); external links get checked once real URLs exist |
-| Dark + light AA, toggle persists, respects OS on first visit | pass (Lighthouse accessibility 100) |
-| Lighthouse mobile Performance ≥90 | pass — 98 (local, gzip); accessibility, best practices and SEO 100 |
-| README covers data editing, resume swap, adding a project, deploy, placeholders | pass |
-
-Not done yet: live URL + repo (hosting is Vercel; waiting on the resume swap before deploying), Section 10 nice-to-haves (Cmd+K, TIL, /now, etc. — intentionally skipped until MVP is filled in).
+| First screen: name-only H1, court peeking | pass (1280×800 and 375 px) |
+| Header is just four links (About / Work / Projects / Timeline) over a fade, no bar; inverts on black chapters. Resume one click from the top (hero link strip + footer); live time, theme and recruiter toggles in the footer | pass |
+| Two black chapters + black footer, grain, hairlines, sharp corners | pass |
+| Projects are open rows, nothing invented, zero "ask asil" / "draft" hits | pass (build-enforced) |
+| Court: zones, tooltips, drag, reset, legend, shots, keys 1–7, Esc → recruiter view | pass |
+| 375 px: top-down court, tap targets ≥44 px, no horizontal scroll, header = the same four links | pass |
+| Recruiter view hides court, sticky identity column, persists, prints cleanly | pass |
+| Dark + light AA, respects OS on first visit | pass |
+| Marquee and fade-rise respect reduced motion | pass |
+| JS disabled: all sections readable, flat court links work | pass |
+| No broken internal links | pass (build-enforced) |
