@@ -555,6 +555,7 @@ for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "favicon.svg
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });
 await cp(join(src, "vendor"), join(dist, "vendor"), { recursive: true });
+await cp(join(src, "sounds"), join(dist, "sounds"), { recursive: true });
 await writeFile(join(dist, ".nojekyll"), "");
 
 // Every internal anchor and local file must resolve — a dead link is worse than no link.

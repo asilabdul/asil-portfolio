@@ -19,6 +19,7 @@ const types = {
   ".woff": "font/woff",
   ".otf": "font/otf",
   ".ttf": "font/ttf",
+  ".mp3": "audio/mpeg",
 };
 
 createServer(async (req, res) => {
@@ -28,7 +29,7 @@ createServer(async (req, res) => {
   try {
     let body = await readFile(file);
     const headers = { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" };
-    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && !/^\.(pdf|woff2?)$/.test(extname(file))) {
+    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && !/^\.(pdf|woff2?|mp3)$/.test(extname(file))) {
       body = gzipSync(body);
       headers["content-encoding"] = "gzip";
     }

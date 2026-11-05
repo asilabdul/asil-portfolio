@@ -1360,7 +1360,17 @@ function build(band, D, renderer) {
     const a = Math.abs(off);
     const grade = a <= m.green ? "green" : a <= m.good ? "good" : "off";
     endMeter(grade, grade === "green" ? "Green" : grade === "good" ? "Good" : off < 0 ? "Early" : "Late");
+    if (grade === "green") playGreen();
     shoot(m.side, grade, off, Math.max(0, a - m.good));
+  }
+  const greenSfx = new Audio(new URL("./sounds/flight-irish-spring-green_sPDXG9p.mp3", import.meta.url).href);
+  greenSfx.preload = "auto";
+  let greenSfxTimer = 0;
+  function playGreen() {
+    clearTimeout(greenSfxTimer);
+    greenSfx.currentTime = 0;
+    greenSfx.play().catch(() => {});
+    greenSfxTimer = setTimeout(() => greenSfx.pause(), 3000);
   }
   function press(side) {
     if (meter) release();
