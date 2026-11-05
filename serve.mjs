@@ -1,11 +1,12 @@
-// Tiny static server for dist/. Usage: node serve.mjs [port]
+// Tiny static server for dist/. Usage: node serve.mjs [port] [dir]
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const dist = fileURLToPath(new URL("./dist/", import.meta.url));
+const dir = process.argv[3] ?? "dist";
+const dist = fileURLToPath(new URL(`./${dir}/`, import.meta.url));
 const port = Number(process.argv[2] ?? 4173);
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -14,6 +15,10 @@ const types = {
   ".svg": "image/svg+xml",
   ".pdf": "application/pdf",
   ".json": "application/json",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".otf": "font/otf",
+  ".ttf": "font/ttf",
 };
 
 createServer(async (req, res) => {
@@ -23,7 +28,7 @@ createServer(async (req, res) => {
   try {
     let body = await readFile(file);
     const headers = { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" };
-    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && extname(file) !== ".pdf") {
+    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && !/^\.(pdf|woff2?)$/.test(extname(file))) {
       body = gzipSync(body);
       headers["content-encoding"] = "gzip";
     }
@@ -32,4 +37,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "content-type": "text/plain" }).end("not found");
   }
-}).listen(port, () => console.log(`serving dist/ on http://localhost:${port}`));
+}).listen(port, () => console.log(`serving ${dir}/ on http://localhost:${port}`));
