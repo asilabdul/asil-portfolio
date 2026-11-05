@@ -819,7 +819,7 @@ function build(band, D, renderer) {
     ])
       add(new THREE.BoxGeometry(0.03, h, d), white, BOARD.x - 0.09, y, z, false);
     add(new THREE.BoxGeometry(0.7, 0.15, 0.45), rimMat, BOARD.x - 0.55, RIM.y, 0);
-    const rim = add(new THREE.TorusGeometry(RIM.r, RIM.tube, 10, 40).rotateX(Math.PI / 2), rimMat, RIM.x, RIM.y, 0);
+    const rim = add(new THREE.TorusGeometry(RIM.r, RIM.tube, 10, 40).rotateX(Math.PI / 2), rimMat.clone(), RIM.x, RIM.y, 0);
     const net = new THREE.Mesh(new THREE.CylinderGeometry(RIM.r, 0.45, 1.5, 12, 3, true), netMat);
     net.position.set(RIM.x * s, RIM.y - 0.75, 0);
     g.add(net);
@@ -988,6 +988,23 @@ function build(band, D, renderer) {
     return { pts, t: 0, tick: 0 };
   })();
 
+  // green release: expanding rings, sparks and a glow over the rim
+  const GREEN = 0x3ee07a;
+  const splash = (() => {
+    const n = 90;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const glowy = { color: GREEN, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending };
+    const sparks = new THREE.Points(geo, new THREE.PointsMaterial({ ...glowy, size: 0.9, map: dust.material.map }));
+    sparks.frustumCulled = false;
+    const rings = [0, 1].map(() => new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ ...glowy, side: THREE.DoubleSide })));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ ...glowy, map: dust.material.map }));
+    const parts = [sparks, glow, ...rings];
+    for (const m of parts) m.visible = false;
+    scene.add(...parts);
+    return { sparks, rings, glow, parts, vel: new Float32Array(n * 3), t: 0, side: 1 };
+  })();
+
   // ---------- blockers (player collision, x0 z0 x1 z1) ----------
   const blockers = [
     [50.6, -2.3, 57, 2.3],
@@ -1038,9 +1055,16 @@ function build(band, D, renderer) {
   toast.setAttribute("aria-live", "polite");
   const card = el("div", "c3-card");
   card.setAttribute("aria-live", "polite");
+  const meterEl = el(
+    "div",
+    "c3-meter",
+    `<p class="c3-meter-label mono"></p><div class="c3-meter-bar"><span class="c3-meter-good"></span><span class="c3-meter-green"></span><span class="c3-meter-mark"></span></div>`
+  );
+  meterEl.setAttribute("aria-hidden", "true");
+  const meterLabel = meterEl.querySelector(".c3-meter-label");
   const help = coarse
-    ? "Swipe to turn · tap the floor to walk · tap a tag to visit"
-    : "Drag to look · WASD to walk · Shift to run · click the floor to walk there · Space to shoot · 1–7 zones";
+    ? "Swipe to turn · tap the floor to walk · tap a tag to visit · Shoot, then tap in the green"
+    : "Drag to look · WASD to walk · Shift to run · click the floor to walk there · Space to shoot, Space again in the green · 1–7 zones";
   const hud = el(
     "div",
     "c3-hud mono",
@@ -1104,8 +1128,8 @@ function build(band, D, renderer) {
     player.z = lerp(glide.fz, glide.z, k);
     player.yaw = lerp(glide.fyaw, glide.yaw, k);
     player.pitch = lerp(glide.fpitch, glide.pitch, k);
-    player.vx = dt ? (player.x - px) / dt : 0;
-    player.vz = dt ? (player.z - pz) / dt : 0;
+    player.vx = dt && glide.dur ? (player.x - px) / dt : 0;
+    player.vz = dt && glide.dur ? (player.z - pz) / dt : 0;
     if (glide.t >= 1) {
       const done = glide;
       glide = null;
@@ -1140,6 +1164,8 @@ function build(band, D, renderer) {
   // ---------- ball physics ----------
   function stepBall(b, dt) {
     const { p, v } = b;
+    // a green release is guaranteed: it ignores rim and glass until it has dropped through
+    const ghost = b.shot?.green && !b.shot.made;
     b.prevY = p.y;
     v.y += G * dt;
     p.addScaledVector(v, dt);
@@ -1177,7 +1203,7 @@ function build(band, D, renderer) {
       const nz = p.z - qz;
       const nd = Math.hypot(nx, dy, nz);
       const min = BALL_R + RIM.tube;
-      if (nd < min) {
+      if (nd < min && !ghost) {
         const ux = nx / nd;
         const uy = dy / nd;
         const uz = nz / nd;
@@ -1199,7 +1225,7 @@ function build(band, D, renderer) {
       }
       const ax = s * p.x;
       const face = BOARD.x - 0.08;
-      if (Math.abs(p.z) < BOARD.z + BALL_R * 0.5 && p.y > BOARD.y0 - BALL_R * 0.5 && p.y < BOARD.y1 + BALL_R * 0.5 && ax > face - BALL_R && ax < BOARD.x + 0.4) {
+      if (!ghost && Math.abs(p.z) < BOARD.z + BALL_R * 0.5 && p.y > BOARD.y0 - BALL_R * 0.5 && p.y < BOARD.y1 + BALL_R * 0.5 && ax > face - BALL_R && ax < BOARD.x + 0.4) {
         p.x = s * (face - BALL_R);
         if (s * v.x > 0) v.x = -v.x * 0.62;
         if (b.shot) b.shot.board = true;
@@ -1220,8 +1246,53 @@ function build(band, D, renderer) {
     hoops[s.side].swish = 1;
     crowdUniforms.uCheer.value = 1;
     flashes.t = 1.4;
+    if (s.green) {
+      greenSplash(s.side);
+      say(`Green · Swish · ${Math.round(s.dist)} ft`, "green");
+      return;
+    }
     const what = s.board ? "Bank shot" : s.rim ? "Bucket" : "Swish";
     say(`${what} · ${Math.round(s.dist)} ft`);
+  }
+
+  function greenSplash(side) {
+    const cx = side * RIM.x;
+    splash.t = 1;
+    splash.side = side;
+    const a = splash.sparks.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      const ang = rand() * Math.PI * 2;
+      const out = 2.5 + rand() * 5;
+      a.setXYZ(i, cx + Math.cos(ang) * RIM.r, RIM.y + 0.1, Math.sin(ang) * RIM.r);
+      splash.vel.set([Math.cos(ang) * out, 8 + rand() * 12, Math.sin(ang) * out], i * 3);
+    }
+    a.needsUpdate = true;
+  }
+
+  function stepSplash(dt) {
+    if (splash.t <= 0) return;
+    splash.t = Math.max(0, splash.t - dt / 1.3);
+    const k = 1 - splash.t;
+    const cx = splash.side * RIM.x;
+    const a = splash.sparks.geometry.attributes.position;
+    const v = splash.vel;
+    for (let i = 0; i < a.count; i++) {
+      v[i * 3 + 1] += G * 0.45 * dt;
+      a.setXYZ(i, a.getX(i) + v[i * 3] * dt, a.getY(i) + v[i * 3 + 1] * dt, a.getZ(i) + v[i * 3 + 2] * dt);
+    }
+    a.needsUpdate = true;
+    splash.sparks.material.opacity = Math.min(1, splash.t * 2);
+    splash.rings.forEach((r, i) => {
+      const q = clamp(k * 1.7 - i * 0.3, 0, 1);
+      r.position.set(cx, RIM.y + 0.05 + q * 0.5, 0);
+      r.scale.setScalar(1 + q * 4.5);
+      r.material.opacity = q > 0 ? 0.9 * (1 - q) : 0;
+    });
+    splash.glow.position.set(cx, RIM.y + 0.6, 0);
+    splash.glow.scale.setScalar(5 + k * 7);
+    splash.glow.material.opacity = 0.75 * splash.t;
+    hoops[splash.side].rim.material.emissive.setHex(GREEN).multiplyScalar(1.4 * splash.t);
+    for (const m of splash.parts) m.visible = splash.t > 0;
   }
 
   function nextShotBall() {
@@ -1231,47 +1302,106 @@ function build(band, D, renderer) {
   }
 
   const rand = rng(Date.now() & 0xffff);
-  function shoot(side) {
-    if (!live) return;
-    const fw = forward();
-    if (side == null) {
-      let best = Infinity;
-      for (const s of [-1, 1]) {
-        const a = Math.abs(wrapAngle(Math.atan2(-(s * RIM.x - player.x), -(0 - player.z)) - player.yaw));
-        if (a < best) {
-          best = a;
-          side = s;
-        }
+  function facingSide() {
+    let side = 1;
+    let best = Infinity;
+    for (const s of [-1, 1]) {
+      const a = Math.abs(wrapAngle(Math.atan2(-(s * RIM.x - player.x), -(0 - player.z)) - player.yaw));
+      if (a < best) {
+        best = a;
+        side = s;
       }
     }
-    const S = V(player.x + fw.x * 1.1, EYE - 0.6, player.z + fw.z * 1.1);
+    return side;
+  }
+  const releasePoint = () => {
+    const fw = forward();
+    return V(player.x + fw.x * 1.1, EYE - 0.6, player.z + fw.z * 1.1);
+  };
+
+  // ---------- shot meter: first press starts the sweep, second press releases ----------
+  const SWEEP = 0.85; // seconds for one pass across the bar
+  let meter = null;
+  let meterTimer = 0;
+  const shootBtn = hud.querySelector('[data-act="shoot"]');
+  const meterPos = (m, now) => {
+    const k = ((now - m.t0) / 1000 / SWEEP) % 2;
+    return k < 1 ? k : 2 - k;
+  };
+  function startMeter(side) {
+    if (!live) return;
+    side ??= facingSide();
+    const S = releasePoint();
+    const d = Math.hypot(side * RIM.x - S.x, S.z);
+    const green = lerp(0.08, 0.035, clamp((d - 6) / 30, 0, 1));
+    meter = { side, t0: performance.now(), green, good: green + 0.09 };
+    clearTimeout(meterTimer);
+    meterEl.className = "c3-meter is-on";
+    meterEl.style.setProperty("--green", green.toFixed(4));
+    meterEl.style.setProperty("--good", meter.good.toFixed(4));
+    meterEl.style.setProperty("--x", "0");
+    meterLabel.textContent = coarse ? "Tap in the green" : "Space in the green";
+    shootBtn.textContent = "Release";
+  }
+  function endMeter(result, label) {
+    meter = null;
+    shootBtn.textContent = "Shoot";
+    meterEl.className = result ? `c3-meter is-on is-${result}` : "c3-meter";
+    if (label) meterLabel.textContent = label;
+    clearTimeout(meterTimer);
+    if (result) meterTimer = setTimeout(() => meterEl.classList.remove("is-on"), 900);
+  }
+  function release() {
+    const m = meter;
+    if (!m) return;
+    const x = meterPos(m, performance.now());
+    meterEl.style.setProperty("--x", x.toFixed(4));
+    const off = x - 0.5;
+    const a = Math.abs(off);
+    const grade = a <= m.green ? "green" : a <= m.good ? "good" : "off";
+    endMeter(grade, grade === "green" ? "Green" : grade === "good" ? "Good" : off < 0 ? "Early" : "Late");
+    shoot(m.side, grade, off, Math.max(0, a - m.good));
+  }
+  function press(side) {
+    if (meter) release();
+    else startMeter(side);
+  }
+
+  function shoot(side, grade, off, excess) {
+    if (!live) return;
+    const S = releasePoint();
     const C = V(side * RIM.x, RIM.y, 0);
     const d = Math.hypot(C.x - S.x, C.z - S.z);
     const pMake = d < 6 ? 0.93 : d < 23.75 ? 0.88 - (d - 6) * 0.012 : Math.max(0.05, 0.64 - (d - 23.75) * 0.022);
+    const green = grade === "green";
     const T = C.clone();
-    if (rand() < pMake) {
+    if (green) {
+      // dead centre
+    } else if (rand() < (grade === "good" ? pMake : pMake * 0.15)) {
       T.x += (rand() - 0.5) * 0.12;
       T.z += (rand() - 0.5) * 0.12;
     } else {
+      // early falls short, late goes long; the further outside the window, the bigger the miss
       const to = V(C.x - S.x, 0, C.z - S.z).normalize();
-      const off = rand() < 0.6 ? to.multiplyScalar((rand() < 0.5 ? -1 : 1) * (0.55 + rand() * 0.35)) : V(-to.z, 0, to.x).multiplyScalar((rand() < 0.5 ? -1 : 1) * (0.6 + rand() * 0.3));
-      T.add(off);
+      const miss = 0.55 + rand() * 0.35 + Math.min(1.6, excess * 5);
+      T.add(rand() < 0.75 ? to.multiplyScalar(Math.sign(off) * miss) : V(-to.z, 0, to.x).multiplyScalar((rand() < 0.5 ? -1 : 1) * miss));
     }
     const t = 0.8 + d * 0.026;
     const b = nextShotBall();
     b.p.copy(S);
     b.prevY = S.y;
     b.v.set((T.x - S.x) / t, (T.y - S.y) / t - 0.5 * G * t, (T.z - S.z) / t);
-    b.shot = { side, made: false, rim: false, board: false, dist: d, age: 0, told: false };
+    b.shot = { side, green, made: false, rim: false, board: false, dist: d, age: 0, told: false };
     b.born = performance.now();
     shots++;
     boardTex.redraw();
   }
 
   let toastTimer = 0;
-  function say(text) {
+  function say(text, tone) {
     toast.textContent = text;
     toast.classList.add("is-on");
+    toast.classList.toggle("is-green", tone === "green");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("is-on"), 1800);
   }
@@ -1339,7 +1469,7 @@ function build(band, D, renderer) {
       glideTo(stand[0], stand[1], a.yaw, a.pitch, key);
       pinned = { key, x: stand[0], z: stand[1] };
       setCard(key);
-      if (kind === "zone" && id === "hoop") glide.then = () => shoot(1);
+      if (kind === "zone" && id === "hoop") glide.then = () => meter || startMeter(1);
     };
     if (live) go();
     else enter().then(go);
@@ -1422,7 +1552,7 @@ function build(band, D, renderer) {
     if (info.type === "zone") select(`zone:${info.id}`);
     else if (info.type === "shot") select(`shot:${info.id}`);
     else if (info.type === "project") select(`project:${info.id}`);
-    else if (info.type === "hoop") shoot(info.side);
+    else if (info.type === "hoop") press(info.side);
     else if (info.type === "floor") {
       const fw = forward();
       const x = clamp(point.x, -BOUNDS.x, BOUNDS.x);
@@ -1475,7 +1605,9 @@ function build(band, D, renderer) {
     const wasClick = !drag.moved && e.type === "pointerup";
     drag = null;
     canvas.classList.remove("is-dragging");
-    if (wasClick) activate(hitAt(e.clientX, e.clientY));
+    if (!wasClick) return;
+    if (meter) release();
+    else activate(hitAt(e.clientX, e.clientY));
   };
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
@@ -1504,8 +1636,8 @@ function build(band, D, renderer) {
   hud.addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "shoot") {
-      if (!live) enter().then(() => shoot());
-      else shoot();
+      if (!live) enter().then(() => press());
+      else press();
     }
     if (act === "reset") {
       pinned = null;
@@ -1532,6 +1664,11 @@ function build(band, D, renderer) {
       select(`zone:${zone.id}`);
       return;
     }
+    if (e.key === "Escape" && meter) {
+      e.preventDefault();
+      endMeter(null);
+      return;
+    }
     if (e.key === "Escape" && inBand) {
       if (pinned || cardKey) {
         pinned = null;
@@ -1541,9 +1678,9 @@ function build(band, D, renderer) {
     }
     if (!live) return;
     const onCanvas = active === canvas;
-    if (e.code === "Space" && onCanvas) {
+    if (e.code === "Space" && (onCanvas || active === document.body || !active)) {
       e.preventDefault();
-      if (!e.repeat) shoot();
+      if (!e.repeat) press();
       return;
     }
     if (e.key === "Enter" && onCanvas && cardKey) {
@@ -1630,7 +1767,9 @@ function build(band, D, renderer) {
     if (!live) {
       held.clear();
       drag = null;
+      if (meter) endMeter(null);
     }
+    if (meter) meterEl.style.setProperty("--x", meterPos(meter, performance.now()).toFixed(4));
 
     // lights
     let lit = 0;
@@ -1725,6 +1864,7 @@ function build(band, D, renderer) {
       hp.net.scale.set(1 - k * 0.15, 1 + k * 0.35, 1 - k * 0.15);
       hp.net.position.y = RIM.y - 0.75 * (1 + k * 0.35);
     }
+    stepSplash(dt);
 
     // ambience
     if (!reduce) {
@@ -1847,7 +1987,7 @@ function build(band, D, renderer) {
     head.classList.add("is-in");
     intro.append(head);
   }
-  sticky.append(canvas, el("div", "c3-vignette"), tagsEl, intro, cue, cross, toast, card, hud);
+  sticky.append(canvas, el("div", "c3-vignette"), tagsEl, intro, cue, cross, meterEl, toast, card, hud);
   track.append(sticky);
   band.querySelector(".court-stage").after(track);
   if (wasAbove) scrollBy({ top: band.offsetHeight - oldH, behavior: "instant" });

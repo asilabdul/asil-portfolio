@@ -1695,6 +1695,7 @@ kbd {
 }
 
 .c3-sticky {
+  --c3-green: #3ee07a;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1956,6 +1957,90 @@ kbd {
 .c3-toast.is-on {
   opacity: 1;
   transform: none;
+}
+
+.c3-toast.is-green {
+  border-color: var(--c3-green);
+  color: var(--c3-green);
+}
+
+/* shot meter: --x is the sweeping marker, --green / --good are half-widths of the windows around the centre */
+.c3-meter {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 56px);
+  width: min(420px, 76%);
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms, visibility 0s 200ms;
+}
+
+.c3-meter.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms;
+}
+
+.c3-meter-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--chip-fg);
+  text-shadow: 0 1px 6px #000;
+}
+
+.c3-meter-bar {
+  position: relative;
+  height: 18px;
+  border: 1px solid var(--chip-line);
+  border-radius: 2px;
+  background: var(--chip-bg);
+}
+
+.c3-meter-good,
+.c3-meter-green {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.c3-meter-good {
+  left: calc((0.5 - var(--good)) * 100%);
+  width: calc(var(--good) * 200%);
+  background: rgba(251, 146, 60, 0.35);
+}
+
+.c3-meter-green {
+  left: calc((0.5 - var(--green)) * 100%);
+  width: calc(var(--green) * 200%);
+  background: var(--c3-green);
+}
+
+.c3-meter-mark {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc(var(--x) * 100%);
+  width: 3px;
+  translate: -50% 0;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.c3-meter.is-green .c3-meter-bar {
+  border-color: var(--c3-green);
+  box-shadow: 0 0 18px rgba(62, 224, 122, 0.7);
+}
+
+.c3-meter.is-green .c3-meter-label {
+  color: var(--c3-green);
+}
+
+.c3-meter.is-off .c3-meter-label {
+  color: var(--muted);
 }
 
 .c3-card {
