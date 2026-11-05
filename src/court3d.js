@@ -1364,7 +1364,6 @@ function build(band, D, renderer) {
   // ---------- scroll ----------
   const range = () => track.offsetHeight - sticky.offsetHeight;
   const progress = () => {
-    if (reduce) return 1;
     const r = range();
     return r > 0 ? clamp(-track.getBoundingClientRect().top / r, 0, 1) : 1;
   };
@@ -1588,8 +1587,21 @@ function build(band, D, renderer) {
   }
 
   // ---------- frame ----------
-  const posCurve = new THREE.CatmullRomCurve3([V(0, 230, 280), V(-100, 120, 150), V(-64, 42, 80), V(-22, 14, 47), V()], false, "centripetal");
-  const lookCurve = new THREE.CatmullRomCurve3([V(0, 0, -10), V(0, 0, 0), V(0, 2, 0), V(0, 5, 0), V()], false, "centripetal");
+  // Reduced motion still scrolls in, but along a short straight descent with no sweep and no zoom.
+  const posCurve = new THREE.CatmullRomCurve3(
+    reduce
+      ? [V(0, 64, 112), V(-4, 46, 88), V(-6, 29, 66), V(-4, 15, 46), V()]
+      : [V(0, 230, 280), V(-100, 120, 150), V(-64, 42, 80), V(-22, 14, 47), V()],
+    false,
+    "centripetal"
+  );
+  const lookCurve = new THREE.CatmullRomCurve3(
+    reduce
+      ? [V(0, 0, -6), V(0, 0, -4), V(0, 1, -2), V(0, 3, 0), V()]
+      : [V(0, 0, -10), V(0, 0, 0), V(0, 2, 0), V(0, 5, 0), V()],
+    false,
+    "centripetal"
+  );
   const tmpP = V();
   let time = 0;
   let clockTick = 0;
@@ -1612,7 +1624,7 @@ function build(band, D, renderer) {
     time += dt;
     const p = progress();
     const u = clamp(p / DIVE, 0, 1);
-    const e = reduce ? 1 : ease(u);
+    const e = ease(u);
     progressU = u;
     live = u >= 0.97 && onScreen();
     if (!live) {
@@ -1623,7 +1635,7 @@ function build(band, D, renderer) {
     // lights
     let lit = 0;
     for (const b of banks) {
-      b.level = reduce ? 1 : smooth(b.at, b.at + 0.05, e);
+      b.level = smooth(b.at, b.at + 0.05, e);
       lit += b.level / banks.length;
       b.mat.color.setRGB(1, 0.95, 0.86).multiplyScalar(0.05 + b.level * 5);
       b.cone.material.uniforms.uOpacity.value = b.level * (small ? 0.05 : 0.07);
@@ -1657,7 +1669,7 @@ function build(band, D, renderer) {
       lookCurve.points[4].copy(look);
       camera.position.copy(posCurve.getPoint(e));
       camera.lookAt(lookCurve.getPoint(e, tmpP));
-      camera.fov = lerp(34, baseFov, smooth(0.25, 1, e));
+      camera.fov = reduce ? baseFov : lerp(34, baseFov, smooth(0.25, 1, e));
     } else {
       camera.position.copy(eye);
       camera.rotation.set(player.pitch, player.yaw, 0);
@@ -1830,8 +1842,8 @@ function build(band, D, renderer) {
   const oldH = band.offsetHeight;
   const wasAbove = band.getBoundingClientRect().bottom < 0;
   band.classList.add("is-webgl");
-  if (reduce) band.classList.add("is-static");
-  if (head && !reduce) {
+  if (reduce) band.classList.add("is-calm");
+  if (head) {
     head.classList.add("is-in");
     intro.append(head);
   }
