@@ -44,7 +44,7 @@ The build fails if:
 
 When a real Devpost link exists, remove `devpost` from the leak-check pattern in `build.mjs` (search for `coming soon`) before adding it.
 
-Testing the court: add `?court=3d`, `?court=portrait` or `?court=flat` to force a mode.
+Testing the court: the WebGL court loads by default. Add `?court=3d`, `?court=portrait` or `?court=flat` to skip it and force a CSS court mode.
 
 ## Editing content
 
@@ -64,17 +64,20 @@ All content lives in **`data.json`**. Rendering reads only from it.
 
 - `build.mjs` — renders `data.json` into a static `dist/index.html` (all content is real HTML, so it works with JS disabled), generates the court SVG, copies assets, checks links and leaked placeholder text, prints `_todo`.
 - `src/main.js` — live clocks (`Intl.DateTimeFormat`, `America/Toronto`, no API; the footer one shows seconds), theme toggles, recruiter-view toggles (persist in `localStorage`), header tone inversion over black chapters, scroll fade-rise, copy email, lazy-loads the court.
-- `src/court.js` — isolated court module, loaded only when the court nears the viewport or on "See the court". If it throws, the flat SVG court (already working links) stays.
+- `src/court3d.js` — the first-person WebGL arena (Three.js), loaded only when the court nears the viewport or on "See the court". It reads its content from a `#court-data` JSON block that `build.mjs` writes from `data.json`.
+- `src/vendor/three.module.min.js` — Three.js r187, vendored as a tree-shaken ESM bundle of only the classes `court3d.js` uses (no npm install on deploy). To upgrade, re-bundle with esbuild from an entry that re-exports those names.
+- `src/court.js` — the CSS-3D court, used if WebGL is unavailable or `court3d.js` throws. If that throws too, the flat SVG court (already working links) stays.
 - `src/styles.css` — everything visual. Palette tokens: `--page-*` (bone) and `--ink-*` (black chapters); any element with `data-chapter="dark"` flips the header.
 - `font-lab.mjs` — optional local typeface comparison page (`npm run lab`).
 
 ### Decisions worth knowing
 
-- **CSS-3D instead of Three.js.** The court is one SVG of real `<a>` links; on desktop it's tilted into a 3D diorama with CSS perspective. ~12 KB of court JS, no WebGL, and the hotspots are real links for keyboards and screen readers. Fallback chain: 3D on desktop → rotated top-down SVG on phones (≤760 px, ≥44 px targets) → flat SVG if JS is off or the module fails.
-- **Reduced motion** keeps the tilted court but removes the tip-off reveal, camera moves, drag and the ball shot; the marquee stops and wraps; sections don't fade in. (Windows with "animation effects" off counts as reduced motion.)
-- **Wheel zoom is skipped** so the court never traps page scroll. Drag orbits ±20°.
+- **A walkable WebGL arena.** The court section is a pinned scroll stage: scrolling flies the camera from a dark, wide establishing shot down into the arena while the light banks switch on, and the last stretch hands control to a first-person player (drag to look, WASD / arrows to walk, Shift to run, click or tap the floor to walk there, 1–7 to glide to a zone, Space to shoot). Zone labels are real `<a>` links projected over the 3D scene, so keyboards and screen readers still get the menu. Standing in a zone shows its card with an "Open" link (Enter also follows it). Scrolling past the stage releases the pin; the page scroll is never captured.
+- **Fallback chain:** WebGL arena → CSS-3D court (`court.js`: tilted SVG diorama on desktop, rotated top-down SVG on phones) → flat SVG if JS is off or both modules fail.
+- **Reduced motion** skips the pinned fly-in (the arena starts lit at the player's spot), and glides between zones are instant; the marquee stops and wraps; sections don't fade in. (Windows with "animation effects" off counts as reduced motion.)
+- **Wheel zoom is skipped** so the court never traps page scroll.
 - **Fonts:** Inter Tight (display + body) and JetBrains Mono (labels, dates, tags, court chips, clock), from Google Fonts. No serif, no font toggle.
-- **No status pill**, no analytics, no skill bars, no testimonials, no custom cursor, no scroll-jacking.
+- **No status pill**, no analytics, no skill bars, no testimonials, no custom cursor, no scroll-jacking (the court's fly-in is a sticky element inside a tall section, driven by normal scrolling).
 
 ## Deploy
 

@@ -238,8 +238,27 @@ function marquee() {
   </div>`;
 }
 
+// Everything the WebGL court draws (labels, banners, scoreboard, timeline signs). Only real, rendered data.
+function courtData() {
+  const ordered = [featured, ...data.projects.filter((p) => p !== featured)];
+  const json = JSON.stringify({
+    name: person.fullName,
+    timeZone: person.timeZone,
+    email: L.email,
+    resume: L.resumePdf,
+    ribbon: [person.fullName, person.eyebrow, person.lookingFor, ...data.affiliations],
+    floor: [person.fullName.split(" ")[0], "Western"],
+    zones: data.court.zones,
+    shots: arcProjects.map((p) => p.id),
+    projects: ordered.map(({ id, name, date, featured: f, oneLiner }) => ({ id, name, date, featured: !!f, oneLiner })),
+    timeline: data.timeline,
+  });
+  return `<script type="application/json" id="court-data">${json.replace(/</g, "\\u003c")}</script>`;
+}
+
 function courtSection() {
   return `<section id="court" class="court-band ink" data-chapter="dark" aria-labelledby="h-court">
+    ${courtData()}
     <header class="sec-head reveal">
       <p class="eyebrow">(The court — visual navigation)</p>
       <h2 id="h-court" class="display court-title"><span class="solid">The court</span> <span class="outline">is the menu.</span></h2>
@@ -531,10 +550,11 @@ ${footer()}
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-for (const f of ["styles.css", "main.js", "court.js", "favicon.svg", L.resumePdf]) {
+for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "favicon.svg", L.resumePdf]) {
   await copyFile(join(src, f), join(dist, f));
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });
+await cp(join(src, "vendor"), join(dist, "vendor"), { recursive: true });
 await writeFile(join(dist, ".nojekyll"), "");
 
 // Every internal anchor and local file must resolve — a dead link is worse than no link.

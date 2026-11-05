@@ -151,11 +151,16 @@ document.addEventListener("court:escape", () => {
   viewToggles[0]?.focus();
 });
 
-// ---------- court (lazy, isolated; flat SVG stays if it fails) ----------
+// ---------- court (lazy, isolated): WebGL court → CSS-3D court → flat SVG ----------
 let courtPromise;
 function loadCourt() {
-  courtPromise ??= import("./court.js")
-    .then((m) => m.initCourt())
+  courtPromise ??= import("./court3d.js")
+    .then((m) => m.initCourt3d())
+    .catch((err) => {
+      console.warn("court: WebGL court unavailable, using the CSS court", err);
+      return null;
+    })
+    .then((court) => court ?? import("./court.js").then((m) => m.initCourt()))
     .catch((err) => {
       console.warn("court: staying on the flat SVG court", err);
       return null;
@@ -168,6 +173,7 @@ document.querySelectorAll("[data-tipoff]").forEach((el) =>
     e.preventDefault();
     if (isRecruiter()) setRecruiter(false);
     loadCourt().then((court) => court?.tipOff());
+    if (document.querySelector(".court-band.is-webgl")) return;
     const target = document.querySelector(".court-stage") ?? document.getElementById("court");
     target?.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
   })
