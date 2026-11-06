@@ -209,6 +209,76 @@ document.querySelectorAll(".copy-email").forEach((btn) => {
   });
 });
 
+// ---------- footer CTA: the arrow pulls "real" apart as the pointer (or, on touch, the scroll) closes in ----------
+const pullLine = document.querySelector(".cta-pull");
+if (pullLine && !reduceMotion.matches) {
+  const parts = [...pullLine.querySelectorAll(".cta-ch"), pullLine.querySelector(".cta-arrow")];
+  const GAP = 0.2; // em opened between neighbouring letters at full pull
+  const LEAD = 0.35; // extra em the arrow runs ahead
+  const reach = parts.map((_, i) => i * GAP + (i === parts.length - 1 ? LEAD : 0));
+  const cur = parts.map(() => 0);
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const smooth = (t) => t * t * (3 - 2 * t);
+  let target = 0;
+  let frame = 0;
+  let last = 0;
+  let near = false;
+  let pointer = null;
+
+  // the arrow reacts fastest and each letter further back lags more, so the word stretches like it's being dragged
+  function step(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    let moving = false;
+    parts.forEach((el, i) => {
+      cur[i] += (target - cur[i]) * (1 - Math.exp(-(5 + i * 3) * dt));
+      if (Math.abs(target - cur[i]) < 0.001) cur[i] = target;
+      else moving = true;
+      el.style.translate = `${(cur[i] * reach[i]).toFixed(4)}em 0`;
+    });
+    frame = moving ? requestAnimationFrame(step) : 0;
+  }
+  function pullTo(t) {
+    target = t;
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  }
+  function measure() {
+    if (!near) return;
+    const r = pullLine.getBoundingClientRect();
+    if (fine.matches) {
+      if (!pointer) return pullTo(0);
+      const dx = Math.max(r.left - pointer.x, 0, pointer.x - r.right);
+      const dy = Math.max(r.top - pointer.y, 0, pointer.y - r.bottom);
+      pullTo(smooth(1 - Math.min(1, Math.hypot(dx, dy) / (r.height * 2.5))));
+    } else {
+      pullTo(smooth(Math.min(1, Math.max(0, (innerHeight - r.bottom) / (innerHeight * 0.4)))));
+    }
+  }
+
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      pointer = { x: e.clientX, y: e.clientY };
+      measure();
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerout", (e) => {
+    if (e.relatedTarget) return;
+    pointer = null;
+    measure();
+  });
+  addEventListener("scroll", measure, { passive: true });
+  new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    if (!near) pullTo(0);
+    else measure();
+  }).observe(pullLine);
+}
+
 // ---------- print: open collapsed details, show everything ----------
 let opened = [];
 addEventListener("beforeprint", () => {

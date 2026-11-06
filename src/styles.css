@@ -1027,8 +1027,13 @@ html:not(.js) .js-only {
   display: block;
 }
 
+/* main.js sets translate on each letter and the arrow as the pointer closes in */
+.cta-ch,
 .cta-arrow {
   display: inline-block;
+}
+
+.cta-arrow {
   transition: transform 300ms var(--ease);
 }
 

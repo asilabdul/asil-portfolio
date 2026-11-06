@@ -464,7 +464,7 @@ function footer() {
   ];
   return `<footer id="contact" class="site-footer ink" data-chapter="dark" aria-labelledby="h-contact">
     <p class="eyebrow">(${t(person.lookingFor)})</p>
-    <h2 id="h-contact" class="footer-cta" tabindex="-1"><a href="${esc(mailto)}"><span>Let's build</span> <span>something</span> <span>real <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
+    <h2 id="h-contact" class="footer-cta" tabindex="-1"><a href="${esc(mailto)}" aria-label="Let's build something real"><span>Let's build</span> <span>something</span> <span class="cta-pull">${[..."real"].map((c) => `<span class="cta-ch">${c}</span>`).join("")} <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
     <p class="footer-email mono">${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
     <div class="footer-cols">
       <div>
