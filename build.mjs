@@ -464,7 +464,10 @@ function footer() {
   ];
   return `<footer id="contact" class="site-footer ink" data-chapter="dark" aria-labelledby="h-contact">
     <p class="eyebrow">(${t(person.lookingFor)})</p>
-    <h2 id="h-contact" class="footer-cta" tabindex="-1"><a href="${esc(mailto)}" aria-label="Let's build something real"><span>Let's build</span> <span>something</span> <span class="cta-pull">${[..."real"].map((c) => `<span class="cta-ch">${c}</span>`).join("")} <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
+    <div class="footer-cta-wrap">
+      <canvas class="footer-court js-only" width="362" height="240" aria-hidden="true"></canvas>
+      <h2 id="h-contact" class="footer-cta" tabindex="-1" aria-label="Let's build something real"><a href="${esc(mailto)}" aria-label="Let's build something real"><span>Let's build</span> <span>something</span> <span class="cta-pull">${[..."real"].map((c) => `<span class="cta-ch">${c}</span>`).join("")} <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
+    </div>
     <p class="footer-email mono">${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
     <div class="footer-cols">
       <div>
@@ -550,7 +553,7 @@ ${footer()}
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "favicon.svg", L.resumePdf]) {
+for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "pickup.js", "favicon.svg", L.resumePdf]) {
   await copyFile(join(src, f), join(dist, f));
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });

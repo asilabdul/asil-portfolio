@@ -193,6 +193,22 @@ if (band && "IntersectionObserver" in window) {
   io.observe(band);
 }
 
+// ---------- pickup game (lazy): grey isometric pixel court behind the footer CTA ----------
+const pickup = document.querySelector(".footer-court");
+if (pickup && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      import("./pickup.js")
+        .then((m) => m.initPickup(pickup, { still: reduceMotion.matches, target: pickup.closest(".site-footer") }))
+        .catch((err) => console.warn("pickup: canvas unavailable", err));
+    },
+    { rootMargin: "400px 0px" }
+  );
+  io.observe(pickup);
+}
+
 // ---------- copy email ----------
 document.querySelectorAll(".copy-email").forEach((btn) => {
   const label = btn.textContent;

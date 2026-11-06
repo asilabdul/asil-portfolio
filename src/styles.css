@@ -1007,15 +1007,46 @@ html:not(.js) .js-only {
 
 /* ---------- footer (black, CTA + contact + footer in one block) ---------- */
 .site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: var(--pad-y) var(--gutter) 28px;
+  touch-action: pan-y;
+}
+
+/* grey-white pixel court sits behind the CTA; pickup.js draws it */
+.footer-cta-wrap {
+  position: relative;
+}
+
+.footer-court {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 0;
+  display: block;
+  width: min(125%, 1200px);
+  height: auto;
+  aspect-ratio: 362 / 240;
+  translate: -18% -50%;
+  opacity: 0.5;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+html.recruiter .footer-court {
+  display: none;
 }
 
 .footer-cta {
+  position: relative;
+  z-index: 1;
   margin-top: 28px;
   font-size: clamp(60px, 11vw, 180px);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.9;
+  text-shadow: 0 0 22px #0b0b0b, 0 0 48px #0b0b0b;
 }
 
 .footer-cta a {
@@ -2440,6 +2471,7 @@ html.recruiter .hero {
   .skip-link,
   .marquee,
   .court-band,
+  .footer-court,
   .hero-actions,
   .copy-email,
   .theme-toggle,
