@@ -201,7 +201,7 @@ if (pickup && "IntersectionObserver" in window) {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       import("./pickup.js")
-        .then((m) => m.initPickup(pickup, { still: reduceMotion.matches, target: pickup.closest(".site-footer") }))
+        .then((m) => m.initPickup(pickup, { target: pickup.closest(".site-footer") }))
         .catch((err) => console.warn("pickup: canvas unavailable", err));
     },
     { rootMargin: "400px 0px" }
@@ -227,7 +227,7 @@ document.querySelectorAll(".copy-email").forEach((btn) => {
 
 // ---------- footer CTA: the arrow pulls "real" apart as the pointer (or, on touch, the scroll) closes in ----------
 const pullLine = document.querySelector(".cta-pull");
-if (pullLine && !reduceMotion.matches) {
+if (pullLine) {
   const parts = [...pullLine.querySelectorAll(".cta-ch"), pullLine.querySelector(".cta-arrow")];
   const GAP = 0.2; // em opened between neighbouring letters at full pull
   const LEAD = 0.35; // extra em the arrow runs ahead
