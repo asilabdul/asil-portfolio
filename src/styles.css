@@ -1964,13 +1964,14 @@ kbd {
   color: var(--c3-green);
 }
 
-/* shot meter: --x is the sweeping marker, --green / --good are half-widths of the windows around the centre */
+/* shot meter: --x is the fill (0 → 1, bottom → top); the green zone is the top 2 × --green of the bar,
+   and the good zone is the --good + --green just below it */
 .c3-meter {
   position: absolute;
-  left: 50%;
-  top: calc(50% + 56px);
-  width: min(420px, 76%);
-  translate: -50% 0;
+  left: calc(50% + 64px);
+  top: 50%;
+  width: 52px;
+  translate: 0 -50%;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1984,55 +1985,73 @@ kbd {
 }
 
 .c3-meter-label {
-  margin: 0 0 8px;
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin: 10px 0 0;
+  translate: -50% 0;
   font-size: 12px;
-  text-align: center;
+  white-space: nowrap;
   color: var(--chip-fg);
   text-shadow: 0 1px 6px #000;
 }
 
-.c3-meter-bar {
-  position: relative;
-  height: 18px;
-  border: 1px solid var(--chip-line);
-  border-radius: 2px;
-  background: var(--chip-bg);
+.c3-meter-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.7));
+  transition: filter 160ms;
 }
 
-.c3-meter-good,
-.c3-meter-green {
-  position: absolute;
-  top: 0;
-  bottom: 0;
+.c3-meter-svg rect {
+  transform-box: view-box;
+}
+
+.c3-meter-track {
+  fill: rgba(11, 11, 11, 0.55);
 }
 
 .c3-meter-good {
-  left: calc((0.5 - var(--good)) * 100%);
-  width: calc(var(--good) * 200%);
-  background: rgba(251, 146, 60, 0.35);
+  fill: rgba(251, 246, 236, 0.16);
+  transform-origin: 50% 0;
+  transform: scaleY(calc(var(--green) + var(--good)));
+}
+
+.c3-meter-fill {
+  fill: #fff;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--x));
 }
 
 .c3-meter-green {
-  left: calc((0.5 - var(--green)) * 100%);
-  width: calc(var(--green) * 200%);
-  background: var(--c3-green);
+  opacity: 0.85;
+  transform-origin: 50% 0;
+  transform: scaleY(calc(var(--green) * 2));
 }
 
-.c3-meter-mark {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  left: calc(var(--x) * 100%);
-  width: 3px;
-  translate: -50% 0;
-  border-radius: 1px;
-  background: #fff;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+.c3-meter-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
-.c3-meter.is-green .c3-meter-bar {
-  border-color: var(--c3-green);
-  box-shadow: 0 0 18px rgba(62, 224, 122, 0.7);
+.c3-meter.is-green .c3-meter-svg {
+  filter: drop-shadow(0 0 14px rgba(62, 224, 122, 0.85));
+}
+
+.c3-meter.is-green .c3-meter-fill {
+  fill: var(--c3-green);
+}
+
+.c3-meter.is-green .c3-meter-edge {
+  stroke: var(--c3-green);
+}
+
+.c3-meter.is-off .c3-meter-fill {
+  fill: rgba(251, 246, 236, 0.45);
 }
 
 .c3-meter.is-green .c3-meter-label {

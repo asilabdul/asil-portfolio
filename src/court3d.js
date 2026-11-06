@@ -17,6 +17,8 @@ const ACCENT = 0xd9520f;
 const LINE = "#fbf6ec";
 const SANS = '"Inter Tight", "Inter", system-ui, sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace';
+// 2K-style shot meter: thin at the bottom, curving right into a rounded cap at the top
+const METER_PATH = "M13 198C6 140 10 66 28 14C34 0 64 2 59 24C40 68 24 136 17 198Q15 201 13 198Z";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1058,7 +1060,19 @@ function build(band, D, renderer) {
   const meterEl = el(
     "div",
     "c3-meter",
-    `<p class="c3-meter-label mono"></p><div class="c3-meter-bar"><span class="c3-meter-good"></span><span class="c3-meter-green"></span><span class="c3-meter-mark"></span></div>`
+    `<svg class="c3-meter-svg" viewBox="0 0 64 200">
+      <defs>
+        <clipPath id="c3-meter-clip"><path d="${METER_PATH}"/></clipPath>
+        <linearGradient id="c3-meter-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dffb6"/><stop offset="1" stop-color="#1c9a49"/></linearGradient>
+      </defs>
+      <g clip-path="url(#c3-meter-clip)">
+        <rect class="c3-meter-track" width="64" height="200"/>
+        <rect class="c3-meter-good" width="64" height="200"/>
+        <rect class="c3-meter-fill" width="64" height="200"/>
+        <rect class="c3-meter-green" width="64" height="200" fill="url(#c3-meter-glow)"/>
+      </g>
+      <path class="c3-meter-edge" d="${METER_PATH}"/>
+    </svg><p class="c3-meter-label mono"></p>`
   );
   meterEl.setAttribute("aria-hidden", "true");
   const meterLabel = meterEl.querySelector(".c3-meter-label");
@@ -1319,15 +1333,13 @@ function build(band, D, renderer) {
     return V(player.x + fw.x * 1.1, EYE - 0.6, player.z + fw.z * 1.1);
   };
 
-  // ---------- shot meter: first press starts the sweep, second press releases ----------
-  const SWEEP = 0.85; // seconds for one pass across the bar
+  // ---------- shot meter: first press starts the fill, second press releases; the green zone caps the top ----------
+  const FILL = 0.85; // seconds for the bar to fill to the top
+  const HOLD = 0.25; // how far past full (in bar lengths) before the shot is forced out late
   let meter = null;
   let meterTimer = 0;
   const shootBtn = hud.querySelector('[data-act="shoot"]');
-  const meterPos = (m, now) => {
-    const k = ((now - m.t0) / 1000 / SWEEP) % 2;
-    return k < 1 ? k : 2 - k;
-  };
+  const meterPos = (m, now) => (now - m.t0) / 1000 / FILL;
   function startMeter(side) {
     if (!live) return;
     side ??= facingSide();
@@ -1355,8 +1367,8 @@ function build(band, D, renderer) {
     const m = meter;
     if (!m) return;
     const x = meterPos(m, performance.now());
-    meterEl.style.setProperty("--x", x.toFixed(4));
-    const off = x - 0.5;
+    meterEl.style.setProperty("--x", Math.min(1, x).toFixed(4));
+    const off = x - (1 - m.green);
     const a = Math.abs(off);
     const grade = a <= m.green ? "green" : a <= m.good ? "good" : "off";
     endMeter(grade, grade === "green" ? "Green" : grade === "good" ? "Good" : off < 0 ? "Early" : "Late");
@@ -1779,7 +1791,11 @@ function build(band, D, renderer) {
       drag = null;
       if (meter) endMeter(null);
     }
-    if (meter) meterEl.style.setProperty("--x", meterPos(meter, performance.now()).toFixed(4));
+    if (meter) {
+      const x = meterPos(meter, performance.now());
+      if (x > 1 + HOLD) release();
+      else meterEl.style.setProperty("--x", Math.min(1, x).toFixed(4));
+    }
 
     // lights
     let lit = 0;
