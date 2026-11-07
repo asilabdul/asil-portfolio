@@ -284,7 +284,8 @@ function workSection() {
         <span class="row-index mono">${pad(i)}</span>
         <div class="row-main">
           <h3 class="row-title">${t(w.org)}</h3>
-          <p class="row-scope">${t(w.scope)}</p>
+          <p class="row-scope">${t(shortText(w.scope, 150))}</p>
+          <details class="work-details"><summary>More about this role</summary><p>${t(w.scope)}</p></details>
         </div>
         <p class="row-meta mono"><span>${t(w.role)}</span><span>${t(w.range)}</span></p>
         ${logo(w)}
@@ -344,6 +345,8 @@ function projectRow(p, i) {
       </div>
       <div class="project-facts">
         <p class="project-date">${t(p.date)}</p>
+        <details class="project-details">
+          <summary>Project details</summary>
         <dl class="facts mono">
           <div><dt>Context</dt><dd>${t(p.context)}</dd></div>
           <div><dt>Team</dt><dd>${team}</dd></div>
@@ -354,8 +357,16 @@ function projectRow(p, i) {
           <div><dt class="mono">What broke / learned</dt><dd>${t(p.learned)}</dd></div>
         </dl>
         ${projectLinks(p)}
+        </details>
       </div>
     </li>`;
+}
+
+function shortText(value, max = 150) {
+  const text = String(value ?? "").trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[.,;:]$/, "");
+  return `${cut}…`;
 }
 
 function projectsSection() {
