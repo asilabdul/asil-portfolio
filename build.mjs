@@ -415,17 +415,58 @@ function skillsSection() {
   </section>`;
 }
 
+// "Oct 2025 – May 2026" → { month: "Oct", year: "2025" }; "Next" → { year: "Next" }
+function timelineStamp(date) {
+  const year = date.match(/\d{4}/)?.[0];
+  const month = date.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/)?.[0];
+  return year ? { month, year } : { year: date };
+}
+
 function timelineSection() {
+  const list = data.timeline;
+  const n = String(list.length).padStart(2, "0");
+  const dots = list
+    .map((e, i) => {
+      const { month, year } = timelineStamp(e.date);
+      const face = month ? `<span>${esc(month)}</span><span>'${esc(year.slice(2))}</span>` : `<span>${t(year)}</span>`;
+      return `<li><button class="tl-step${e.future ? " is-future" : ""}" type="button" data-i="${i}" aria-label="${t(e.date)}: ${t(e.label)}">${face}</button></li>`;
+    })
+    .join("");
+  const items = list
+    .map((e, i) => {
+      const { year } = timelineStamp(e.date);
+      const card = e.link
+        ? `<a class="tl-card" href="${t(e.link)}">
+            <span class="tl-card-top mono"><span>${pad(i)} / ${n}</span><span>${e.future ? "Upcoming" : t(year)}</span></span>
+            <span class="tl-card-num" aria-hidden="true">${pad(i)}</span>
+            <span class="tl-card-cta">Learn more <span aria-hidden="true">→</span><span class="visually-hidden">: ${t(e.label)}</span></span>
+          </a>`
+        : "";
+      return `<li class="tl-item${e.future ? " is-future" : ""}" data-i="${i}">
+        <div class="tl-copy">
+          <p class="tl-pill mono" aria-hidden="true">${e.future ? "Upcoming" : "Timeline"}</p>
+          <p class="tl-year" aria-hidden="true">${t(year)}</p>
+          <p class="tl-date${year === e.date ? " is-year" : ""}">${t(e.date)}</p>
+          <h3 class="tl-title">${t(e.label)}${e.future ? ` <span class="visually-hidden">(upcoming)</span>` : ""}</h3>
+          ${e.note ? `<p class="tl-note">${t(e.note)}</p>` : ""}
+        </div>
+        ${card}
+      </li>`;
+    })
+    .join("");
   return `<section id="timeline" class="section" aria-labelledby="h-timeline">
     ${secHead("timeline", zoneTag("#timeline"), "Timeline")}
-    <ol class="process">${data.timeline
-      .map(
-        (e) => `<li class="process-row reveal${e.future ? " is-future" : ""}">
-        <span class="process-date">${t(e.date)}</span>
-        <span class="process-label">${t(e.label)}${e.future ? ` <span class="visually-hidden">(upcoming)</span>` : ""}</span>
-      </li>`
-      )
-      .join("")}</ol>
+    <div class="tl" style="--n: ${list.length}">
+      <div class="tl-stage">
+        <div class="tl-panel">
+          <div class="tl-rail js-only">
+            <span class="tl-bar" aria-hidden="true"><span class="tl-bar-fill"></span></span>
+            <ol class="tl-steps" aria-label="Jump to a year">${dots}</ol>
+          </div>
+          <ol class="tl-list">${items}</ol>
+        </div>
+      </div>
+    </div>
   </section>`;
 }
 

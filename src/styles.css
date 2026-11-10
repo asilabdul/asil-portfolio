@@ -862,12 +862,15 @@ html:not(.js) .js-only {
   color: var(--muted);
 }
 
-/* timeline (process rows) */
-.process {
+/* timeline: plain rows (no JS, recruiter view, print); main.js adds .is-live for the pinned panel */
+.tl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-bottom: 1px solid var(--line);
 }
 
-.process-row {
+.tl-item {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
@@ -876,36 +879,482 @@ html:not(.js) .js-only {
   border-top: 1px solid var(--line);
 }
 
-.process-date {
+.tl-copy {
+  display: contents;
+}
+
+.tl-rail,
+.tl-pill,
+.tl-year,
+.tl-card-top,
+.tl-card-num {
+  display: none;
+}
+
+.tl-date {
   grid-column: 1 / 6;
+  grid-row: 1 / span 3;
+  margin: 0;
   font-size: clamp(32px, 4.4vw, 72px);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.9;
 }
 
-.process-label {
+.tl-title {
   grid-column: 6 / 13;
+  margin: 0;
   font-size: clamp(16px, 1.4vw, 21px);
+  font-weight: 400;
   line-height: 1.3;
 }
 
-.process-row.is-future .process-label {
+.tl-note {
+  grid-column: 6 / 13;
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--muted);
+}
+
+.tl-card {
+  grid-column: 6 / 13;
+  justify-self: start;
+  margin-top: 6px;
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tl-item.is-future .tl-title {
+  color: var(--muted);
+}
+
+@media screen {
+  :root:not(.recruiter) .tl.is-live {
+    --step: 24vh;
+    height: calc(100vh - var(--header-h) + (var(--n) - 1) * var(--step));
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-stage {
+    position: sticky;
+    top: var(--header-h);
+    display: flex;
+    align-items: center;
+    height: calc(100vh - var(--header-h));
+    height: calc(100svh - var(--header-h));
+    padding-block: clamp(12px, 2vh, 24px);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-panel {
+    --bg: var(--ink-bg);
+    --fg: var(--ink-fg);
+    --muted: var(--ink-muted);
+    --line: var(--ink-line);
+    --hover: var(--ink-hover);
+    --dim: var(--ink-dim);
+    --dot: clamp(34px, 5vh, 46px);
+    --dot-gap: clamp(4px, 1.1vh, 10px);
+    --cols: clamp(24px, 4vw, 64px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--cols);
+    width: 100%;
+    height: min(100%, 760px);
+    padding: clamp(20px, 3vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-rail {
+    display: grid;
+    grid-template-columns: 3px auto;
+    column-gap: 16px;
+    align-self: center;
+  }
+
+  .tl.is-live .tl-bar {
+    position: relative;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .tl.is-live .tl-bar-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--fg) 20%, transparent), var(--fg));
+    transform: scaleY(var(--fill, 0));
+    transform-origin: top;
+  }
+
+  .tl.is-live .tl-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dot-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl.is-live .tl-step {
+    display: grid;
+    place-content: center;
+    width: var(--dot);
+    height: var(--dot);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+    color: var(--muted);
+    font: 500 10px/1.1 var(--mono);
+    letter-spacing: 0.02em;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 250ms var(--ease),
+      border-color 250ms var(--ease),
+      color 250ms var(--ease),
+      transform 350ms var(--ease);
+  }
+
+  .tl.is-live .tl-step.is-future {
+    border-style: dashed;
+  }
+
+  .tl.is-live .tl-step.is-past {
+    border-color: color-mix(in srgb, var(--fg) 45%, transparent);
+    color: var(--fg);
+  }
+
+  .tl.is-live .tl-step:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  .tl.is-live .tl-step.is-active {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    transform: scale(1.1);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-list {
+    display: grid;
+    min-height: 0;
+    border: 0;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-item {
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 420px);
+    column-gap: var(--cols);
+    align-items: center;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 450ms var(--ease);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-item.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-copy {
+    display: block;
+  }
+
+  /* the incoming entry rises in, the outgoing one keeps rising out; staggered per line */
+  :root:not(.recruiter) .tl.is-live :is(.tl-copy > *, .tl-card) {
+    transform: translateY(32px);
+    transition: transform 700ms var(--ease);
+  }
+
+  .tl.is-live .tl-item.is-past :is(.tl-copy > *, .tl-card) {
+    transform: translateY(-32px);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-item.is-active :is(.tl-copy > *, .tl-card) {
+    transform: none;
+  }
+
+  .tl.is-live .tl-item.is-active .tl-year {
+    transition-delay: 40ms;
+  }
+
+  .tl.is-live .tl-item.is-active :is(.tl-date, .tl-card) {
+    transition-delay: 80ms;
+  }
+
+  .tl.is-live .tl-item.is-active .tl-title {
+    transition-delay: 120ms;
+  }
+
+  .tl.is-live .tl-item.is-active .tl-note {
+    transition-delay: 160ms;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-pill {
+    display: inline-block;
+    margin: 0 0 clamp(12px, 2.4vh, 28px);
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-year {
+    display: block;
+    margin: 0;
+    font-size: clamp(64px, 10vw, 152px);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.82;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-date {
+    margin: clamp(14px, 2.6vh, 28px) 0 8px;
+    font: 500 12px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-date.is-year {
+    display: none;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-date.is-year + .tl-title {
+    margin-top: clamp(14px, 2.6vh, 28px);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-title {
+    max-width: 24ch;
+    font-size: clamp(22px, 2.3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-note {
+    max-width: 46ch;
+    margin-top: 12px;
+    font-size: clamp(15px, 1.15vw, 17px);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    grid-column: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    margin: 0;
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--hover);
+    color: var(--fg);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    overflow: hidden;
+  }
+
+  /* two arcs off the corner, the circles from the rail echoed */
+  .tl.is-live .tl-card::before,
+  .tl.is-live .tl-card::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    translate: 50% 50%;
+    pointer-events: none;
+  }
+
+  .tl.is-live .tl-card::before {
+    width: 150%;
+  }
+
+  .tl.is-live .tl-card::after {
+    width: 80%;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card:hover {
+    border-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card-num {
+    display: block;
+    font-size: clamp(96px, 12vw, 200px);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    color: var(--line);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card-cta {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font: 600 14px/1 var(--sans);
+  }
+
+  .tl.is-live .tl-card-cta > [aria-hidden] {
+    transition: translate 250ms var(--ease);
+  }
+
+  .tl.is-live .tl-card:hover .tl-card-cta > [aria-hidden] {
+    translate: 4px 0;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-item.is-future .tl-date {
+    color: var(--muted);
+    -webkit-text-stroke: 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  :root:not(.recruiter) .tl.is-live :is(.tl-copy > *, .tl-card) {
+    transform: none !important;
+  }
+}
+
+/* phones: the rail turns into a scrolling row of circles over the entry */
+@media screen and (max-width: 760px) {
+  :root:not(.recruiter) .tl.is-live {
+    --step: 22vh;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-panel {
+    --dot: 42px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 24px;
+    height: auto;
+    max-height: 100%;
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 3px;
+    row-gap: 12px;
+    align-self: start;
+    margin-inline: -18px;
+  }
+
+  .tl.is-live .tl-bar {
+    grid-row: 2;
+    margin-inline: 18px;
+  }
+
+  .tl.is-live .tl-bar-fill {
+    background: linear-gradient(to right, color-mix(in srgb, var(--fg) 20%, transparent), var(--fg));
+    transform: scaleX(var(--fill, 0));
+    transform-origin: left;
+  }
+
+  .tl.is-live .tl-steps {
+    grid-row: 1;
+    flex-direction: row;
+    gap: 8px;
+    padding: 4px 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tl.is-live .tl-steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tl.is-live .tl-steps > li {
+    flex: none;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-item {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    row-gap: 20px;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-year {
+    font-size: clamp(64px, 22vw, 96px);
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-title {
+    font-size: 22px;
+  }
+
+  :root:not(.recruiter) .tl.is-live .tl-card {
+    align-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .tl.is-live .tl-card::before,
+  .tl.is-live .tl-card::after,
+  :root:not(.recruiter) .tl.is-live :is(.tl-card-top, .tl-card-num) {
+    display: none;
+  }
 }
 
 /* fill in the chapter colour over a double-width stroke hides the variable font's overlapping contours */
 @supports (-webkit-text-stroke: 1px black) and (paint-order: stroke fill) {
-  .process-row.is-future .process-date,
+  .tl-item.is-future .tl-date,
+  .tl-item.is-future .tl-year,
   .court-title .outline {
     color: var(--bg);
     -webkit-text-stroke: 3px var(--fg);
     paint-order: stroke fill;
   }
+
+  :root:not(.recruiter) .tl.is-live .tl-card-num {
+    color: var(--hover);
+    -webkit-text-stroke: 3px color-mix(in srgb, var(--fg) 30%, transparent);
+    paint-order: stroke fill;
+  }
 }
 
 @supports (-webkit-text-stroke: 1px black) and (not (paint-order: stroke fill)) {
-  .process-row.is-future .process-date,
+  .tl-item.is-future .tl-date,
+  .tl-item.is-future .tl-year,
   .court-title .outline {
     color: transparent;
     -webkit-text-stroke: 1.5px var(--fg);
@@ -913,7 +1362,8 @@ html:not(.js) .js-only {
 }
 
 @supports not (-webkit-text-stroke: 1px black) {
-  .process-row.is-future .process-date,
+  .tl-item.is-future .tl-date,
+  .tl-item.is-future .tl-year,
   .court-title .outline {
     color: var(--muted);
   }
@@ -2359,10 +2809,16 @@ html.recruiter .hero {
 
   .split > :first-child,
   .split > :last-child,
-  .process-date,
-  .process-label,
+  .tl-date,
+  .tl-title,
+  .tl-note,
+  .tl-card,
   .footer-cols > div {
     grid-column: 1 / -1;
+  }
+
+  .tl-date {
+    grid-row: auto;
   }
 
   .row {
@@ -2411,7 +2867,7 @@ html.recruiter .hero {
     transform: none;
   }
 
-  .process-row {
+  .tl-item {
     row-gap: 8px;
     padding: 20px 0;
   }
@@ -2553,7 +3009,7 @@ html.recruiter .hero {
   }
 
   .skill-name,
-  .process-date,
+  .tl-date,
   .row-title,
   .project-date {
     font-size: 14pt !important;
@@ -2568,14 +3024,18 @@ html.recruiter .hero {
     color: #000 !important;
   }
 
-  .process-row.is-future .process-date {
+  .tl-item.is-future .tl-date {
     color: #000 !important;
     -webkit-text-stroke: 0;
   }
 
+  .tl-card {
+    display: none !important;
+  }
+
   .row,
   .project,
-  .process-row {
+  .tl-item {
     break-inside: avoid;
   }
 

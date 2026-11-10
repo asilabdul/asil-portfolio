@@ -295,6 +295,76 @@ if (pullLine) {
   }).observe(pullLine);
 }
 
+// ---------- timeline: the panel pins and steps through one entry per slice of scroll ----------
+const tl = document.querySelector(".tl");
+if (tl) {
+  const stage = tl.querySelector(".tl-stage");
+  const items = [...tl.querySelectorAll(".tl-item")];
+  const dots = [...tl.querySelectorAll(".tl-step")];
+  const dotRow = tl.querySelector(".tl-steps");
+  const n = items.length;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  let active = -1;
+  let queued = false;
+
+  // run = how far the page scrolls while the stage is pinned
+  const geometry = () => {
+    const top = tl.getBoundingClientRect().top + scrollY - (header?.offsetHeight ?? 0);
+    return { top, run: Math.max(1, tl.offsetHeight - stage.offsetHeight) };
+  };
+
+  function show(i) {
+    if (i === active) return;
+    active = i;
+    items.forEach((el, j) => {
+      el.classList.toggle("is-active", j === i);
+      el.classList.toggle("is-past", j < i);
+    });
+    dots.forEach((el, j) => {
+      el.classList.toggle("is-active", j === i);
+      el.classList.toggle("is-past", j < i);
+      if (j === i) el.setAttribute("aria-current", "step");
+      else el.removeAttribute("aria-current");
+    });
+    const dot = dots[i];
+    if (dot && dotRow.scrollWidth > dotRow.clientWidth) {
+      const left = dot.offsetLeft - (dotRow.clientWidth - dot.offsetWidth) / 2;
+      dotRow.scrollTo({ left, behavior: reduceMotion.matches ? "instant" : "smooth" });
+    }
+  }
+
+  function update() {
+    queued = false;
+    const { top, run } = geometry();
+    const p = clamp01((scrollY - top) / run);
+    tl.style.setProperty("--fill", n > 1 ? clamp01((p * n - 0.5) / (n - 1)).toFixed(4) : "1");
+    show(Math.min(n - 1, Math.floor(p * n)));
+  }
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  function jumpTo(i, behavior) {
+    const { top, run } = geometry();
+    scrollTo({ top: top + ((i + 0.5) / n) * run, behavior });
+  }
+
+  dots.forEach((el, i) => el.addEventListener("click", () => jumpTo(i, reduceMotion.matches ? "instant" : "smooth")));
+  // tabbing onto an entry's link brings that entry up
+  items.forEach((el, i) =>
+    el.addEventListener("focusin", () => {
+      if (i !== active && !isRecruiter()) jumpTo(i, "instant");
+    })
+  );
+
+  tl.classList.add("is-live");
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  update();
+}
+
 // ---------- print: open collapsed details, show everything ----------
 let opened = [];
 addEventListener("beforeprint", () => {
