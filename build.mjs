@@ -314,12 +314,11 @@ function schoolSection() {
       </li>
     </ol>
     <div class="split reveal">
-      <h3 class="eyebrow">(Coursework highlights)</h3>
-      <ul class="lines">${s.coursework.map((c) => `<li>${t(c)}</li>`).join("")}</ul>
-    </div>
-    <div class="split reveal">
       <h3 class="eyebrow">(${t(s.thisTerm.label)})</h3>
-      <ul class="course-grid mono">${courses}</ul>
+      <details class="work-details course-details">
+        <summary>Courses I'm taking this term (${s.thisTerm.courses.length})</summary>
+        <ul class="course-grid mono">${courses}</ul>
+      </details>
     </div>
     <div class="split reveal">
       <h3 class="eyebrow">(Campus)</h3>

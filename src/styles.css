@@ -691,6 +691,14 @@ html:not(.js) .js-only {
   height: auto;
 }
 
+.course-details {
+  margin-top: 0;
+}
+
+.course-details .course-grid {
+  margin-top: 16px;
+}
+
 .course-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

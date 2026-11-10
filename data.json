@@ -76,7 +76,6 @@
       "range": "2024 – Expected May 2028",
       "gpa": "GPA 3.7 · Dean's List 2025–26",
       "showGpa": true,
-      "coursework": ["Database Management (SQL)", "Data Structures & Algorithms", "SE2203b (UML / JavaFX / Vaadin)"],
       "thisTerm": {
         "label": "Fall 2026",
         "courses": [
