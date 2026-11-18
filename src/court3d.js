@@ -16,7 +16,7 @@ const START = { x: 0, z: 31, yaw: 0, pitch: -0.03 };
 const ACCENT = 0xd9520f;
 const LINE = "#fbf6ec";
 const SANS = '"Inter Tight", "Inter", system-ui, sans-serif';
-const MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace';
+const MONO = '"Space Mono", ui-monospace, Consolas, monospace';
 // 2K-style shot meter: thin at the bottom, curving right into a rounded cap at the top
 const METER_PATH = "M13 198C6 140 10 66 28 14C34 0 64 2 59 24C40 68 24 136 17 198Q15 201 13 198Z";
 

@@ -1,5 +1,5 @@
 /* ---------- tokens ----------
-   One sans (Inter Tight) for everything; JetBrains Mono only for labels, dates, tech, clock, court.
+   One sans (Inter Tight) for everything; Space Mono only for labels, dates, tech, clock, court.
    Two palettes: "page" (bone) and "ink" (black chapters). Orange lives in the court only. */
 :root {
   --page-bg: #eae8e1;
@@ -37,7 +37,7 @@
   --sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--sans);
   --copy-font: var(--sans);
-  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --mono: "Space Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gutter: clamp(18px, 2.2vw, 32px);
   --pad-y: clamp(36px, 4vw, 60px);

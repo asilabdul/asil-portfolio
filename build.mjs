@@ -554,7 +554,7 @@ function footer() {
 }
 
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Space+Mono:wght@400;700&amp;display=swap";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">
