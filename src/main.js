@@ -118,7 +118,10 @@ if ("IntersectionObserver" in window && !reduceMotion.matches && reveals.length)
 const viewToggles = document.querySelectorAll("[data-view-toggle]");
 const isRecruiter = () => root.classList.contains("recruiter");
 
+const viewSwitches = document.querySelectorAll(".view-switch [data-view]");
+
 function syncViewToggles(on) {
+  viewSwitches.forEach((el) => el.setAttribute("aria-pressed", String((el.dataset.view === "recruiter") === on)));
   viewToggles.forEach((el) => {
     el.setAttribute("role", "button");
     el.setAttribute("aria-pressed", String(on));
@@ -140,6 +143,15 @@ viewToggles.forEach((el) =>
   el.addEventListener("click", (e) => {
     e.preventDefault();
     const on = !isRecruiter();
+    setRecruiter(on);
+    if (!on) document.getElementById("court")?.scrollIntoView({ behavior: "smooth" });
+  })
+);
+
+viewSwitches.forEach((el) =>
+  el.addEventListener("click", () => {
+    const on = el.dataset.view === "recruiter";
+    if (on === isRecruiter()) return;
     setRecruiter(on);
     if (!on) document.getElementById("court")?.scrollIntoView({ behavior: "smooth" });
   })
@@ -211,17 +223,25 @@ if (pickup && "IntersectionObserver" in window) {
 
 // ---------- copy email ----------
 document.querySelectorAll(".copy-email").forEach((btn) => {
-  const label = btn.textContent;
-  btn.setAttribute("aria-live", "polite");
+  const status = btn.querySelector(".copy-status");
+  const label = status.textContent;
+  status.setAttribute("aria-live", "polite");
   btn.addEventListener("click", async () => {
     const email = btn.dataset.email;
     try {
       await navigator.clipboard.writeText(email);
-      btn.textContent = "Copied ✓";
+      status.textContent = "Copied";
+      btn.title = "Copied";
+      btn.classList.add("is-copied");
     } catch {
-      btn.textContent = email;
+      status.textContent = email;
+      btn.title = email;
     }
-    setTimeout(() => (btn.textContent = label), 1800);
+    setTimeout(() => {
+      status.textContent = label;
+      btn.title = label;
+      btn.classList.remove("is-copied");
+    }, 1800);
   });
 });
 

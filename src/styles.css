@@ -1,5 +1,6 @@
 /* ---------- tokens ----------
-   One sans (Inter Tight) for everything; Space Mono only for labels, dates, tech, clock, court.
+   One sans (Inter Tight) for everything; Xanh Mono only for labels, dates, tech, clock, court;
+   Instrument Serif italic only for the "(eyebrow)" labels.
    Two palettes: "page" (bone) and "ink" (black chapters). Orange lives in the court only. */
 :root {
   --page-bg: #eae8e1;
@@ -37,7 +38,8 @@
   --sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--sans);
   --copy-font: var(--sans);
-  --mono: "Space Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono: "Xanh Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gutter: clamp(18px, 2.2vw, 32px);
   --pad-y: clamp(36px, 4vw, 60px);
@@ -266,9 +268,8 @@ html:not(.js) .js-only {
 
 .eyebrow {
   margin: 0;
-  font: 600 12px/1.3 var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: italic 400 18px/1.2 var(--serif);
+  letter-spacing: 0.005em;
   color: var(--muted);
 }
 
@@ -318,13 +319,79 @@ html:not(.js) .js-only {
   transform: translateX(2px);
 }
 
-.text-link {
-  font-size: 15px;
-  font-weight: 500;
-  text-underline-offset: 5px;
+/* view switch: Court / Recruiter view, the pressed side filled */
+.view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 
-.copy-email,
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms;
+}
+
+.view-switch button:hover {
+  color: var(--fg);
+}
+
+.view-switch button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  cursor: default;
+}
+
+.view-switch .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* bare round icon buttons: GitHub / LinkedIn / Resume / Email / copy */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+
+.icon-btn:hover {
+  background: var(--hover);
+}
+
+.icon-btn .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.copy-email .icon-check,
+.copy-email.is-copied .icon-copy {
+  display: none;
+}
+
+.copy-email.is-copied .icon-check {
+  display: block;
+}
+
 .text-btn,
 .reset-view {
   background: none;
@@ -338,7 +405,6 @@ html:not(.js) .js-only {
   transition: border-color 150ms, background-color 150ms;
 }
 
-.copy-email:hover,
 .text-btn:hover,
 .reset-view:hover {
   border-color: var(--fg);
@@ -454,15 +520,12 @@ html:not(.js) .js-only {
   gap: 12px;
 }
 
+/* the -10px lines the first icon (not its hover circle) up with the text above */
 .hero-links {
-  margin-top: 20px;
-  font-size: 13px;
-  line-height: 2;
-  color: var(--muted);
-}
-
-.hero-links a {
-  color: var(--fg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 20px 0 0 -10px;
 }
 
 .hero-eyebrow {
@@ -472,58 +535,38 @@ html:not(.js) .js-only {
   margin-top: 20px;
 }
 
-/* ---------- marquee ---------- */
-.marquee {
-  display: flex;
+/* ---------- where I've been: one static row of cells split by hairlines ---------- */
+.affiliations {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 28px;
-  padding: 18px var(--gutter);
-  border-top: 1px solid var(--line);
-  overflow: hidden;
+  column-gap: 28px;
+  padding: 0 var(--gutter);
+  border-block: 1px solid var(--line);
 }
 
-.marquee-label {
-  flex: none;
+.aff-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
 }
 
-.marquee-viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+.aff-list li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 16px 16px 18px;
+  border-left: 1px solid var(--line);
 }
 
-.marquee-inner {
-  display: flex;
-  width: max-content;
-  animation: marquee 42s linear infinite;
+.aff-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-.marquee:hover .marquee-inner {
-  animation-play-state: paused;
-}
-
-.marquee-track {
-  display: flex;
-  gap: 28px;
-  padding-right: 28px;
-  font: 500 13px/1.4 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.marquee-track li::after {
-  content: "·";
-  margin-left: 28px;
+.aff-note {
+  font: 13px/1.2 var(--mono);
   color: var(--muted);
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* ---------- sections ---------- */
@@ -1510,7 +1553,7 @@ html:not(.js) .js-only {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--pad-y) var(--gutter) 28px;
+  padding: var(--pad-y) var(--gutter) 20px;
   touch-action: pan-y;
 }
 
@@ -1542,7 +1585,7 @@ html.recruiter .footer-court {
   position: relative;
   z-index: 1;
   margin-top: 12px;
-  font-size: clamp(48px, 8vw, 128px);
+  font-size: clamp(44px, 6.5vw, 104px);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.9;
@@ -1572,54 +1615,77 @@ html.recruiter .footer-court {
   transform: translateX(0.12em);
 }
 
+.footer-contact {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
 .footer-email {
-  margin-top: 24px;
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 18px/1 var(--mono);
 }
 
-.footer-cols {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  row-gap: 40px;
-  margin-top: clamp(48px, 5vw, 80px);
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-
-.footer-cols > div {
-  grid-column: span 4;
-}
-
-.footer-cols ul {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 16px;
-}
-
-.footer-cols a {
-  text-decoration-color: transparent;
-}
-
-.footer-cols a:hover {
-  text-decoration-color: currentColor;
+.footer-socials {
+  display: flex;
+  gap: 2px;
+  margin-right: -10px;
 }
 
 .footer-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-top: clamp(36px, 4vw, 64px);
-  padding-top: 20px;
+  gap: 12px 32px;
+  margin-top: 24px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.footer-nav a,
+.footer-util a {
+  text-decoration-color: transparent;
+}
+
+.footer-nav a:hover,
+.footer-util a:hover {
+  text-decoration-color: currentColor;
+}
+
+.footer-util {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 14px;
   color: var(--muted);
 }
 
-.footer-bar a {
+.footer-util a,
+.footer-util .text-btn {
   color: var(--fg);
+}
+
+.footer-meta {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* ---------- scroll reveal (only when main.js opts in and motion is allowed) ---------- */
@@ -2700,7 +2766,7 @@ kbd {
 }
 
 /* ---------- recruiter view ---------- */
-html.recruiter :is(.court-band, .marquee, [data-recruiter-on]) {
+html.recruiter :is(.court-band, .affiliations, [data-recruiter-on]) {
   display: none;
 }
 
@@ -2812,14 +2878,20 @@ html.recruiter .hero {
     padding-top: 0;
   }
 
-  .marquee {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .affiliations {
+    grid-template-columns: 1fr;
+    padding-top: 16px;
   }
 
-  .marquee-viewport {
-    width: 100%;
+  .aff-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 8px;
+  }
+
+  .aff-list li {
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 
   .split > :first-child,
@@ -2827,8 +2899,7 @@ html.recruiter .hero {
   .tl-date,
   .tl-title,
   .tl-note,
-  .tl-card,
-  .footer-cols > div {
+  .tl-card {
     grid-column: 1 / -1;
   }
 
@@ -2918,6 +2989,7 @@ html.recruiter .hero {
 
   .footer-bar {
     flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -2931,25 +3003,6 @@ html.recruiter .hero {
   *::after {
     transition: none !important;
     animation: none !important;
-  }
-
-  .marquee-inner {
-    width: auto;
-  }
-
-  .marquee-track {
-    flex-wrap: wrap;
-    row-gap: 8px;
-    white-space: normal;
-  }
-
-  .marquee-track[aria-hidden="true"] {
-    display: none;
-  }
-
-  .marquee-viewport {
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 }
 
@@ -2975,7 +3028,7 @@ html.recruiter .hero {
   body::after,
   .site-header,
   .skip-link,
-  .marquee,
+  .affiliations,
   .court-band,
   .footer-court,
   .hero-actions,

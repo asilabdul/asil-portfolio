@@ -76,7 +76,7 @@ All content lives in **`data.json`**. Rendering reads only from it.
 - **Fallback chain:** WebGL arena → CSS-3D court (`court.js`: tilted SVG diorama on desktop, rotated top-down SVG on phones) → flat SVG if JS is off or both modules fail.
 - **Reduced motion** keeps the scroll-driven entrance (it only moves when you scroll) but makes it calm: a shorter scroll, a short straight descent with no sweep or zoom, no head bob, instant glides between zones, and no crowd sway; the marquee stops and wraps; sections don't fade in. (Windows with "animation effects" off counts as reduced motion.)
 - **Wheel zoom is skipped** so the court never traps page scroll.
-- **Fonts:** Inter Tight (display + body) and Space Mono (labels, dates, tags, court chips, clock), from Google Fonts. No serif, no font toggle.
+- **Fonts:** Inter Tight (display + body) and Xanh Mono (labels, dates, tags, court chips, clock), plus Instrument Serif italic for the "(eyebrow)" labels, from Google Fonts. No font toggle.
 - **No status pill**, no analytics, no skill bars, no testimonials, no custom cursor, no scroll-jacking (the court's fly-in is a sticky element inside a tall section, driven by normal scrolling).
 
 ## Deploy

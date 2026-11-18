@@ -37,13 +37,13 @@
   },
 
   "affiliations": [
-    "Western University",
-    "HEALab",
-    "Lawson Health",
-    "Brain Pacer",
-    "Western MSA",
-    "MSA Hacks 2026",
-    "Western AI"
+    { "name": "Western University", "note": "BESc SE '28" },
+    { "name": "HEALab", "note": "Research analyst" },
+    { "name": "Lawson Health", "note": "Developer intern" },
+    { "name": "Brain Pacer", "note": "Clinical trial app" },
+    { "name": "Western MSA", "note": "Socials director" },
+    { "name": "MSA Hacks 2026", "note": "Sponsorship lead" },
+    { "name": "Western AI", "note": "Volunteer developer" }
   ],
 
   "work": [
@@ -249,6 +249,6 @@
     "title": "Asil · Software Engineering '28 at Western · Summer 2027 internships",
     "builtWith": "plain HTML/CSS/JS + one data file",
     "hostedOn": "Vercel",
-    "fonts": "Inter Tight + Space Mono"
+    "fonts": "Inter Tight, Xanh Mono + Instrument Serif"
   }
 }

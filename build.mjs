@@ -32,8 +32,33 @@ const L = person.links;
 const mailto = `mailto:${L.email}`;
 const year = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: person.timeZone }).format(new Date());
 
+const ICONS = {
+  github: `<path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.31-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/>`,
+  linkedin: `<path fill="currentColor" stroke="none" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13Zm1.78 13.02H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>`,
+  file: `<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>`,
+  mail: `<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`,
+  copy: `<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>`,
+  check: `<path d="M20 6 9 17l-5-5"/>`,
+  ball: `<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5c3.5 3.5 3.5 10.5 0 14M19 5c-3.5 3.5-3.5 10.5 0 14"/>`,
+  list: `<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>`,
+};
+const icon = (name, cls = "") =>
+  `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
 const copyBtn = () =>
-  L.copyEmailButton ? `<button class="copy-email js-only" type="button" data-email="${esc(L.email)}">Copy email</button>` : "";
+  L.copyEmailButton
+    ? `<button class="copy-email icon-btn js-only" type="button" data-email="${esc(L.email)}" title="Copy email">${icon("copy", "icon-copy")}${icon("check", "icon-check")}<span class="visually-hidden copy-status">Copy email</span></button>`
+    : "";
+
+// GitHub / LinkedIn / Resume as one button group (hero and footer share it).
+function socialBtns() {
+  const iconLink = (name, label, href) =>
+    href ? `<a class="icon-btn" href="${t(href)}"${ext(href)} aria-label="${esc(label)}" title="${esc(label)}">${icon(name)}</a>` : "";
+  const resume = L.resumePdf
+    ? `<a class="icon-btn" href="${esc(L.resumePdf)}" target="_blank" rel="noopener" title="Resume (PDF)">${icon("file")}<span class="visually-hidden">Resume (PDF, opens in a new tab)</span></a>`
+    : "";
+  return [iconLink("github", "GitHub", L.github), iconLink("linkedin", "LinkedIn", L.linkedin), resume].filter(Boolean).join("");
+}
 
 const sep = ` <span class="sep" aria-hidden="true">·</span> `;
 const pad = (i) => String(i + 1).padStart(2, "0");
@@ -208,33 +233,31 @@ function header() {
 function hero() {
   const [first, ...rest] = person.fullName.split(" ");
   const names = [first, ...rest].map((n) => `<span>${esc(n)}</span>`).join(" ");
-  const resume = L.resumePdf
-    ? `<a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">Resume ↗<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>`
-    : "";
   return `<section id="top" class="hero" aria-labelledby="h-hero">
     <h1 id="h-hero" class="hero-name">${names}</h1>
     <div class="hero-side">
       <p class="hero-intro">${t(person.intro)}</p>
       <div class="hero-actions">
         <a class="btn" href="#court" data-tipoff><span class="btn-label">See the court</span><span class="btn-tile" aria-hidden="true">↓</span></a>
-        <a class="text-link" href="#work" data-recruiter-on>Recruiter view → plain list</a>
+        <div class="view-switch js-only" role="group" aria-label="Page view">
+          <button type="button" data-view="court">${icon("ball")}Court</button>
+          <button type="button" data-view="recruiter">${icon("list")}Recruiter view</button>
+        </div>
       </div>
-      <p class="hero-links mono">${[link("GitHub ↗", L.github), link("LinkedIn ↗", L.linkedin), resume].filter(Boolean).join(sep)}<br>${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
+      <div class="hero-links">
+        ${socialBtns()}
+        <a class="icon-btn" href="${esc(mailto)}" aria-label="Email ${esc(L.email)}" title="${esc(L.email)}">${icon("mail")}</a>${copyBtn()}
+      </div>
     </div>
     <p class="eyebrow hero-eyebrow">(${t(person.eyebrow)})</p>
   </section>`;
 }
 
-function marquee() {
-  const items = data.affiliations.map((a) => `<li>${esc(a)}</li>`).join("");
-  return `<div class="marquee" role="region" aria-label="Where I've been">
-    <p class="eyebrow marquee-label" aria-hidden="true">(Where I've been)</p>
-    <div class="marquee-viewport">
-      <div class="marquee-inner">
-        <ul class="marquee-track">${items}</ul>
-        <ul class="marquee-track" aria-hidden="true">${items}</ul>
-      </div>
-    </div>
+function affiliations() {
+  const items = data.affiliations.map((a) => `<li><span class="aff-name">${esc(a.name)}</span><span class="aff-note">${esc(a.note)}</span></li>`).join("");
+  return `<div class="affiliations" role="region" aria-labelledby="h-aff">
+    <p id="h-aff" class="eyebrow aff-label">(Where I've been)</p>
+    <ul class="aff-list">${items}</ul>
   </div>`;
 }
 
@@ -246,7 +269,7 @@ function courtData() {
     timeZone: person.timeZone,
     email: L.email,
     resume: L.resumePdf,
-    ribbon: [person.fullName, person.eyebrow, person.lookingFor, ...data.affiliations],
+    ribbon: [person.fullName, person.eyebrow, person.lookingFor, ...data.affiliations.map((a) => a.name)],
     floor: [person.fullName.split(" ")[0], "Western"],
     zones: data.court.zones,
     shots: arcProjects.map((p) => p.id),
@@ -519,42 +542,24 @@ function footer() {
       <canvas class="footer-court js-only" width="362" height="240" aria-hidden="true"></canvas>
       <h2 id="h-contact" class="footer-cta" tabindex="-1" aria-label="Let's build something real"><a href="${esc(mailto)}" aria-label="Let's build something real"><span>Let's build</span> <span>something</span> <span class="cta-pull">${[..."real"].map((c) => `<span class="cta-ch">${c}</span>`).join("")} <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
     </div>
-    <p class="footer-email mono">${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
-    <div class="footer-cols">
-      <div>
-        <h3 class="eyebrow">(Nav)</h3>
-        <ul>${nav.map(([l, h]) => `<li><a href="${h}">${l} →</a></li>`).join("")}
-          <li><a href="${esc(L.resumePdf)}" target="_blank" rel="noopener">Resume (PDF) ↗</a></li>
-          <li><a href="#work" class="view-toggle-inline" data-view-toggle>Recruiter view</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="eyebrow">(Details)</h3>
-        <ul>
-          <li class="mono">${esc(person.location)} — <time class="clock-time" data-tz="${esc(person.timeZone)}" data-seconds>ET</time></li>
-          ${person.details.map((d) => `<li>${t(d)}</li>`).join("")}
-          <li><button class="theme-toggle text-btn js-only" type="button">Toggle dark mode</button></li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="eyebrow">(Socials)</h3>
-        <ul>
-          <li>${link("GitHub ↗", L.github)}</li>
-          <li>${link("LinkedIn ↗", L.linkedin)}</li>
-          <li>${link("Email ↗", mailto)}</li>
-        </ul>
+    <div class="footer-contact">
+      <p class="footer-email">${link(L.email, mailto, "email-link")} ${copyBtn()}</p>
+      <div class="footer-socials">${socialBtns()}</div>
+    </div>
+    <div class="footer-bar">
+      <nav class="footer-nav" aria-label="Footer">${nav.map(([l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#work" class="view-toggle-inline" data-view-toggle>Recruiter view</a></nav>
+      <div class="footer-util mono">
+        <span>${esc(person.location)} — <time class="clock-time" data-tz="${esc(person.timeZone)}" data-seconds>ET</time></span>
+        <button class="theme-toggle text-btn js-only" type="button">Toggle dark mode</button>
+        <a href="#top">Back to top ↑</a>
       </div>
     </div>
-    <div class="footer-bar mono">
-      <a href="#top">Back to top ↑</a>
-      <span>© ${year} ${esc(person.fullName)}</span>
-      <span class="colophon">Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in ${t(site.fonts)}</span>
-    </div>
+    <p class="footer-meta mono">© ${year} ${esc(person.fullName)} · Built with ${t(site.builtWith)} · Hosted on ${t(site.hostedOn)} · Set in ${t(site.fonts)}</p>
   </footer>`;
 }
 
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Space+Mono:wght@400;700&amp;display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Xanh+Mono&amp;family=Instrument+Serif:ital@1&amp;display=swap";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">
@@ -582,7 +587,7 @@ const html = `<!doctype html>
 ${header()}
 <main id="main">
 ${hero()}
-${marquee()}
+${affiliations()}
 ${courtSection()}
 <div class="content">
 ${workSection()}
