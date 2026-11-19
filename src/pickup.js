@@ -639,10 +639,10 @@ export function initPickup(canvas, { still = false, target = canvas } = {}) {
   let last = start;
   let frame = 0;
   let visible = false;
-  // pixel art reads the same at 30fps, and this is a full putImageData per frame
+  // idle pixel art reads the same at 30fps (a full putImageData per frame); the pointer glitch needs every frame
   function loop(now) {
     frame = requestAnimationFrame(loop);
-    if (now - last < 1000 / 31) return;
+    if (!fx.power && now - last < 1000 / 31) return;
     const elapsed = (now - last) / 1000;
     const dt = Math.min(0.05, elapsed);
     last = now;

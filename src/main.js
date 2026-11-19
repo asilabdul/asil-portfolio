@@ -132,7 +132,8 @@ if (portrait && !reduceMotion.matches) {
     g.imageSmoothingEnabled = false;
 
     // only blocks that hold some of the figure; transparent ones are never "built"
-    const CELL = 12;
+    const CELL = Math.round(w / 29); // ~29 blocks across, whatever the source resolution
+    const SNAP = Math.max(1, Math.round(CELL / 4));
     const ROW_DELAY = 34; // ms between rows, bottom row first
     const JITTER = 160; // ms of random lag inside a row so it fills unevenly, brick by brick
     const DROP = 170; // ms for one block to fall into place
@@ -169,7 +170,7 @@ if (portrait && !reduceMotion.matches) {
         const p = (t - c.at) / DROP;
         if (p <= 0) continue;
         const k = ease(Math.min(1, p));
-        const lift = Math.round(((1 - k) * CELL * 2.5) / 3) * 3;
+        const lift = Math.round(((1 - k) * CELL * 2.5) / SNAP) * SNAP;
         g.globalAlpha = Math.min(1, p * 2.5);
         g.drawImage(img, c.x, c.y, CELL, CELL, c.x, c.y - lift, CELL, CELL);
       }

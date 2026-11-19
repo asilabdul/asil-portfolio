@@ -236,7 +236,7 @@ function hero() {
   return `<section id="top" class="hero" aria-labelledby="h-hero">
     <div class="hero-id">
       <h1 id="h-hero" class="hero-name">${names}</h1>
-      <div class="hero-portrait"><img src="portrait.png" width="347" height="492" alt="Pixel-art portrait of ${esc(person.name)}, arms crossed" decoding="async" fetchpriority="high"></div>
+      <div class="hero-portrait"><img src="portrait.png" width="724" height="1024" alt="Pixel-art portrait of ${esc(person.name)}, arms crossed" decoding="async" fetchpriority="high"></div>
     </div>
     <div class="hero-side">
       <p class="hero-intro">${t(person.intro)}</p>
