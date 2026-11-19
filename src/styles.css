@@ -41,9 +41,13 @@
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --mono: "Xanh Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --gutter: clamp(18px, 2.2vw, 32px);
+  /* safe-area insets are 0 except on notched / rounded screens (needs viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: max(clamp(18px, 2.2vw, 32px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --pad-y: clamp(36px, 4vw, 60px);
-  --header-h: 56px;
+  --island-top: calc(var(--safe-top) + 10px);
+  --header-h: calc(var(--island-top) + 60px);
   --col-gap: 24px;
   color-scheme: light;
 }
@@ -420,38 +424,29 @@ html:not(.js) .js-only {
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
-/* ---------- header: four links over a scrim that fades out, no bar edge ---------- */
+/* ---------- header: a floating island below the notch / status bar; tone flips over black chapters ---------- */
 .site-header {
   position: fixed;
-  inset: 0 0 auto;
+  top: var(--island-top);
+  left: 50%;
   z-index: 100;
-  display: flex;
-  justify-content: center;
-  padding: 0 var(--gutter);
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   color: var(--fg);
-  pointer-events: none;
-  transition: color 300ms;
-}
-
-.site-header::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: calc(var(--header-h) + 32px);
-  background-color: var(--bg);
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent);
-  pointer-events: none;
-  transition: background-color 300ms;
+  translate: -50% 0;
+  transition: color 300ms, background-color 300ms, border-color 300ms;
 }
 
 .primary-nav {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: var(--header-h);
-  pointer-events: auto;
 }
 
 .primary-nav a {
@@ -1553,7 +1548,7 @@ html:not(.js) .js-only {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--pad-y) var(--gutter) 20px;
+  padding: var(--pad-y) var(--gutter) calc(20px + var(--safe-bottom));
   touch-action: pan-y;
 }
 
@@ -2865,7 +2860,7 @@ html.recruiter .hero {
   }
 
   .primary-nav a {
-    padding: 0 11px;
+    padding: 0 12px;
   }
 
   .hero {
@@ -2990,6 +2985,13 @@ html.recruiter .hero {
   .footer-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .primary-nav a {
+    padding: 0 9px;
+    font-size: 14px;
   }
 }
 

@@ -72,7 +72,8 @@ let headerQueued = false;
 function syncHeader() {
   headerQueued = false;
   if (!header) return;
-  const y = header.offsetHeight / 2;
+  const box = header.getBoundingClientRect();
+  const y = box.top + box.height / 2;
   const over = chapters.find((el) => {
     const r = el.getBoundingClientRect();
     return r.height > 0 && r.top <= y && r.bottom > y;
