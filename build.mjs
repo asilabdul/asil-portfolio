@@ -428,7 +428,7 @@ function experimentsSection() {
 
 function skillsSection() {
   const sk = data.skills;
-  return `<section id="skills" class="section ink skills" data-chapter="dark" aria-labelledby="h-skills">
+  return `<section id="skills" class="section skills" aria-labelledby="h-skills">
     <header class="sec-head reveal">
       <p class="eyebrow">(What I work with)</p>
       <h2 id="h-skills" class="visually-hidden" tabindex="-1">Skills, honestly</h2>

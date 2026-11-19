@@ -106,8 +106,7 @@
   color-scheme: dark;
 }
 
-:root,
-html.recruiter .skills {
+:root {
   --bg: var(--page-bg);
   --fg: var(--page-fg);
   --muted: var(--page-muted);
@@ -908,7 +907,7 @@ html:not(.js) .js-only {
   color: var(--fg);
 }
 
-/* skills (black chapter, services-list interaction) */
+/* skills (services-list interaction) */
 .skill-list {
   border-top: 1px solid var(--line);
 }
@@ -1050,12 +1049,6 @@ html:not(.js) .js-only {
   }
 
   :root:not(.recruiter) .tl.is-live .tl-panel {
-    --bg: var(--ink-bg);
-    --fg: var(--ink-fg);
-    --muted: var(--ink-muted);
-    --line: var(--ink-line);
-    --hover: var(--ink-hover);
-    --dim: var(--ink-dim);
     --dot: clamp(34px, 5vh, 46px);
     --dot-gap: clamp(4px, 1.1vh, 10px);
     --cols: clamp(24px, 4vw, 64px);
@@ -2813,12 +2806,6 @@ kbd {
 /* ---------- recruiter view ---------- */
 html.recruiter :is(.court-band, .affiliations, .hero-portrait, [data-recruiter-on]) {
   display: none;
-}
-
-html.recruiter .skills {
-  background: transparent;
-  color: var(--fg);
-  border-top: 1px solid var(--line);
 }
 
 html.recruiter .hero {
