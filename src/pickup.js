@@ -639,14 +639,16 @@ export function initPickup(canvas, { still = false, target = canvas } = {}) {
   let last = start;
   let frame = 0;
   let visible = false;
+  // pixel art reads the same at 30fps, and this is a full putImageData per frame
   function loop(now) {
+    frame = requestAnimationFrame(loop);
+    if (now - last < 1000 / 31) return;
     const elapsed = (now - last) / 1000;
     const dt = Math.min(0.05, elapsed);
     last = now;
     fx.power *= Math.exp(-elapsed / 0.14);
     if (fx.power < 0.01) fx.power = 0;
     render(wrap((now - start) / 1000), dt);
-    frame = requestAnimationFrame(loop);
   }
   function sync() {
     const run = visible && document.visibilityState === "visible";

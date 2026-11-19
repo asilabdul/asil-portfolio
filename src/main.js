@@ -115,6 +115,79 @@ if ("IntersectionObserver" in window && !reduceMotion.matches && reveals.length)
   });
 }
 
+// ---------- hero portrait: built up block by block from the bottom, each block dropping into place ----------
+const portrait = document.querySelector(".hero-portrait");
+if (portrait && !reduceMotion.matches) {
+  const img = portrait.querySelector("img");
+  portrait.classList.add("is-building");
+  const finish = () => portrait.classList.replace("is-building", "is-done");
+  const build = () => {
+    const { naturalWidth: w, naturalHeight: h } = img;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvas.setAttribute("aria-hidden", "true");
+    portrait.append(canvas);
+    const g = canvas.getContext("2d");
+    g.imageSmoothingEnabled = false;
+
+    // only blocks that hold some of the figure; transparent ones are never "built"
+    const CELL = 12;
+    const ROW_DELAY = 34; // ms between rows, bottom row first
+    const JITTER = 160; // ms of random lag inside a row so it fills unevenly, brick by brick
+    const DROP = 170; // ms for one block to fall into place
+    const probe = document.createElement("canvas");
+    probe.width = w;
+    probe.height = h;
+    const pg = probe.getContext("2d", { willReadFrequently: true });
+    pg.drawImage(img, 0, 0);
+    const alpha = pg.getImageData(0, 0, w, h).data;
+    const rows = Math.ceil(h / CELL);
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let x = 0; x < w; x += CELL) {
+        const y = r * CELL;
+        let solid = false;
+        for (let yy = y; yy < Math.min(h, y + CELL) && !solid; yy += 2) {
+          for (let xx = x; xx < Math.min(w, x + CELL); xx += 2) {
+            if (alpha[(yy * w + xx) * 4 + 3] > 40) {
+              solid = true;
+              break;
+            }
+          }
+        }
+        if (solid) cells.push({ x, y, at: (rows - 1 - r) * ROW_DELAY + Math.random() * JITTER });
+      }
+    }
+    const total = Math.max(...cells.map((c) => c.at)) + DROP;
+    const ease = (t) => 1 - (1 - t) ** 3;
+    const t0 = performance.now();
+    const frame = (now) => {
+      const t = now - t0;
+      g.clearRect(0, 0, w, h);
+      for (const c of cells) {
+        const p = (t - c.at) / DROP;
+        if (p <= 0) continue;
+        const k = ease(Math.min(1, p));
+        const lift = Math.round(((1 - k) * CELL * 2.5) / 3) * 3;
+        g.globalAlpha = Math.min(1, p * 2.5);
+        g.drawImage(img, c.x, c.y, CELL, CELL, c.x, c.y - lift, CELL, CELL);
+      }
+      g.globalAlpha = 1;
+      if (t < total) return requestAnimationFrame(frame);
+      finish();
+      canvas.remove();
+    };
+    requestAnimationFrame(frame);
+  };
+  const start = () => setTimeout(build, 250);
+  if (img.complete && img.naturalWidth) start();
+  else {
+    img.addEventListener("load", start, { once: true });
+    img.addEventListener("error", finish, { once: true });
+  }
+}
+
 // ---------- recruiter view ----------
 const viewToggles = document.querySelectorAll("[data-view-toggle]");
 const isRecruiter = () => root.classList.contains("recruiter");

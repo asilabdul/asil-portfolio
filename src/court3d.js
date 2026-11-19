@@ -136,7 +136,8 @@ export function initCourt3d() {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    // MSAA only pays off on 1x screens; on HiDPI the extra pixels already smooth the edges
+    renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.25, powerPreference: "high-performance" });
   } catch {
     return null;
   }
@@ -160,7 +161,7 @@ function build(band, D, renderer) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
   // ---------- renderer / scene ----------
-  const dprCap = small ? 1.5 : 2;
+  const dprCap = small ? 1.25 : 1.5;
   let dpr = Math.min(devicePixelRatio || 1, dprCap);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1757,6 +1758,8 @@ function build(band, D, renderer) {
   let w = 0;
   let h = 0;
   let slow = 0;
+  // the shadow map only changes when a caster moves (balls, hoops); everything else that casts is static
+  let shadowDirty = true;
 
   function resize() {
     w = sticky.clientWidth;
@@ -1766,7 +1769,9 @@ function build(band, D, renderer) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    reflRT?.setSize(Math.round((w * dpr) / 2), Math.round((h * dpr) / 2));
+    // the reflection is faint and fresnel-weighted, so a third of the resolution reads the same
+    reflRT?.setSize(Math.round((w * dpr) / 3), Math.round((h * dpr) / 3));
+    shadowDirty = true;
   }
 
   function update(dt) {
@@ -1843,6 +1848,7 @@ function build(band, D, renderer) {
     const sub = Math.max(1, Math.ceil(dt / (1 / 240)));
     for (const b of balls) {
       if (b.kind === "tip" && !tipFree) {
+        if (!b.m.position.equals(b.p)) shadowDirty = true;
         b.m.position.copy(b.p);
         continue;
       }
@@ -1859,6 +1865,7 @@ function build(band, D, renderer) {
       const mv = b.p.clone().sub(before);
       const roll = Math.hypot(mv.x, mv.z);
       if (roll > 1e-5) b.m.rotateOnWorldAxis(V(mv.z, 0, -mv.x).normalize(), roll / BALL_R);
+      if (mv.lengthSq() > 1e-8 || !b.m.position.equals(b.p)) shadowDirty = true;
       b.m.position.copy(b.p);
       if (b.shot && !b.shot.made && !b.shot.told) {
         b.shot.age += dt;
@@ -1873,6 +1880,7 @@ function build(band, D, renderer) {
     // hoops: rim shake + net swish
     for (const s of [-1, 1]) {
       const hp = hoops[s];
+      if (hp.shake > 0 || hp.swish > 0) shadowDirty = true;
       hp.shake = Math.max(0, hp.shake - dt * 3);
       hp.swish = Math.max(0, hp.swish - dt * 2.2);
       hp.rim.position.y = RIM.y + Math.sin(time * 60) * 0.03 * hp.shake;
@@ -1955,7 +1963,10 @@ function build(band, D, renderer) {
 
   function render() {
     if (reflect && reflUniform.value > 0.01) renderReflection();
-    renderer.shadowMap.needsUpdate = true;
+    if (shadowDirty) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowDirty = false;
+    }
     renderer.render(scene, camera);
   }
 
@@ -1965,11 +1976,13 @@ function build(band, D, renderer) {
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
+    // ~60fps ceiling: 120/144Hz screens would otherwise render the whole arena twice as often
+    if (now - last < 12) return;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     // drop resolution on slow machines rather than stutter
     slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2);
-    if (slow > 90 && dpr > 1) {
+    if (slow > 45 && dpr > 1) {
       dpr = Math.max(1, dpr - 0.25);
       slow = 0;
       resize();

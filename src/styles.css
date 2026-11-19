@@ -435,8 +435,8 @@ html:not(.js) .js-only {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   color: var(--fg);
   translate: -50% 0;
@@ -481,9 +481,16 @@ html:not(.js) .js-only {
   padding: calc(var(--header-h) + clamp(20px, 3vw, 40px)) var(--gutter) clamp(24px, 3vw, 40px);
 }
 
-.hero-name {
+/* name + portrait share one row; the portrait's flat crop rests on the line under the hero */
+.hero-id {
   grid-column: 5 / 13;
   grid-row: 1 / 3;
+  display: flex;
+  gap: clamp(20px, 3vw, 48px);
+}
+
+.hero-name {
+  align-self: flex-start;
   font-size: clamp(52px, 8.4vw, 104px);
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -492,6 +499,46 @@ html:not(.js) .js-only {
 
 .hero-name span {
   display: block;
+}
+
+/* main.js builds it up block by block; the CSS animation is the no-JS / failed-JS fallback */
+.hero-portrait {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  height: clamp(260px, 30vw, 420px);
+  aspect-ratio: 347 / 492;
+  margin-bottom: calc(-1 * clamp(24px, 3vw, 40px));
+}
+
+.hero-portrait :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-portrait img {
+    opacity: 0;
+    animation: portrait-fallback 0s 3s forwards;
+  }
+
+  html.js .hero-portrait.is-building img {
+    animation: none;
+  }
+
+  html.js .hero-portrait.is-done img {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@keyframes portrait-fallback {
+  to {
+    opacity: 1;
+  }
 }
 
 .hero-side {
@@ -2761,7 +2808,7 @@ kbd {
 }
 
 /* ---------- recruiter view ---------- */
-html.recruiter :is(.court-band, .affiliations, [data-recruiter-on]) {
+html.recruiter :is(.court-band, .affiliations, .hero-portrait, [data-recruiter-on]) {
   display: none;
 }
 
@@ -2866,6 +2913,15 @@ html.recruiter .hero {
   .hero {
     display: flex;
     flex-direction: column;
+  }
+
+  .hero-id {
+    justify-content: space-between;
+  }
+
+  .hero-portrait {
+    height: 150px;
+    margin: 0;
   }
 
   .hero-side {
@@ -3031,6 +3087,7 @@ html.recruiter .hero {
   .site-header,
   .skip-link,
   .affiliations,
+  .hero-portrait,
   .court-band,
   .footer-court,
   .hero-actions,

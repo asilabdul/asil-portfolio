@@ -234,7 +234,10 @@ function hero() {
   const [first, ...rest] = person.fullName.split(" ");
   const names = [first, ...rest].map((n) => `<span>${esc(n)}</span>`).join(" ");
   return `<section id="top" class="hero" aria-labelledby="h-hero">
-    <h1 id="h-hero" class="hero-name">${names}</h1>
+    <div class="hero-id">
+      <h1 id="h-hero" class="hero-name">${names}</h1>
+      <div class="hero-portrait"><img src="portrait.png" width="347" height="492" alt="Pixel-art portrait of ${esc(person.name)}, arms crossed" decoding="async" fetchpriority="high"></div>
+    </div>
     <div class="hero-side">
       <p class="hero-intro">${t(person.intro)}</p>
       <div class="hero-actions">
@@ -611,7 +614,7 @@ ${footer()}
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "pickup.js", "favicon.svg", L.resumePdf]) {
+for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "pickup.js", "favicon.svg", "portrait.png", L.resumePdf]) {
   await copyFile(join(src, f), join(dist, f));
 }
 await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });
