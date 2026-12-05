@@ -78,11 +78,9 @@ All content lives in **`data.json`**. Rendering reads only from it.
 
 ## Deploy
 
-Asil chose **Vercel**: import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`.
+Asil chose **Vercel**: import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`. Vercel builds and deploys on every push to `main`.
 
-**GitHub Pages** also works: Settings → Pages → Source: **GitHub Actions**. `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main`.
-
-Custom domain: add it in the host's settings (and a `CNAME` file in `src/` + copy it in `build.mjs` for Pages). Nothing has been registered.
+Custom domain: add it in Vercel's project settings. Nothing has been registered.
 
 ## QA checklist (redesign brief §8)
 
