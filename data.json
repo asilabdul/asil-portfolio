@@ -1,7 +1,6 @@
 {
   "_todo": [
     "Not rendered anywhere. Open questions for Asil; fill the real value into the matching field, then delete the line.",
-    "Resume PDF without the phone number — don't deploy until src/Asil_Resume.pdf is swapped.",
     "Reply-time promise for the contact block, only if true.",
     "Brain Pacer: public demo / poster link if permitted (projects[0].links.demo).",
     "More projects (class / hackathon / personal) with real GitHub links, and OK to list coursework? moreProjects[] stays hidden until then.",
@@ -32,7 +31,7 @@
       "github": "https://github.com/asilabdul",
       "linkedin": "https://www.linkedin.com/in/asilabdul",
       "resumePdf": "Asil_Resume.pdf",
-      "resumeUpdated": "Oct 2026"
+      "resumeUpdated": "Dec 2026"
     }
   },
 
@@ -51,9 +50,10 @@
       "id": "healab",
       "org": "Western University",
       "badge": "HEALab",
+      "logo": "logos/healab.png",
       "role": "Information Science Research Analyst (Internship)",
       "range": "Oct 2026 – Present · Hybrid · London, Ontario",
-      "scope": "HEALab at Western University. I just started, so there's not much to say yet."
+      "scope": "I build data tools for HEALab, and my first one is a dashboard that maps how cannabis retail spread across Ontario after legalization. The lab tracks every licensed store in a master spreadsheet, and I built the software that turns it into something you can explore. A Python pipeline reads the lab's Excel, CSV and shapefile data and cleans about 4,900 messy records into 2,702 unique stores across 305 municipalities. It fixes swapped or missing-sign coordinates, rolls old municipalities like Etobicoke into Toronto, merges duplicate stores, and works out whether each one is open, closed or pending. The dashboard is a JavaScript single-page app with Leaflet and Chart.js: you can play a month-by-month timeline from October 2018 to now, switch between points, clusters and a heatmap, filter by region or status, and export what you're looking at to CSV. The part I'm proudest of is that it maintains itself. Someone drops the new weekly file into a folder, a background watcher rebuilds the data, and every open browser reloads within about 10 seconds. Bad rows never crash a run; they go into a review list (about 700 so far) so the lab can fix them at the source, and personal fields like manager names and phone numbers never leave the pipeline."
     },
     {
       "id": "lawson",
@@ -72,6 +72,8 @@
       "id": "western",
       "org": "Western University",
       "badge": "UWO",
+      "logo": "logos/western.png",
+      "logoDark": "logos/western-white.png",
       "role": "BESc Software Engineering, Minor in Business Administration",
       "range": "2024 – Expected May 2028",
       "gpa": "GPA 3.7 · Dean's List 2025–26",
@@ -111,6 +113,21 @@
       "privateNote": "The code is private, but I'm happy to talk through how I approached it.",
       "built": "I built the REST API endpoints (Node.js/Express, MongoDB), with Firebase handling auth and real-time data. To speed up data flow I memoized the note, task and calendar views, loaded dashboard data concurrently, filtered calendar events on the server, and persisted Firebase ID tokens for authenticated calls. I triaged bugs across sprints through pull-request review. I also gathered requirements from researchers and clinicians, tested prototypes with them, and wrote RCA summaries for major incidents and milestones.",
       "learned": "Claude and Cursor sped me up, and I wrote down the patterns that held up so the team could reuse them."
+    },
+    {
+      "id": "heal-retail-map",
+      "name": "Ontario Cannabis Retail Dashboard",
+      "featured": false,
+      "date": "Oct 2026 – Present",
+      "oneLiner": "An interactive map of how cannabis stores spread across Ontario after legalization. It updates itself when new data arrives.",
+      "context": "Research role at Western's HEALab",
+      "team": "Solo",
+      "myPart": "the data pipeline, the dashboard, the auto-update loop and the tests",
+      "tech": ["Python", "JavaScript", "Leaflet", "Chart.js", "openpyxl", "pyshp", "GeoJSON", "HTML/CSS", "Git"],
+      "links": {},
+      "privateNote": "The code and data stay with the lab, but I'm happy to walk through how it works.",
+      "built": "A config-driven Python ETL pipeline that ingests Excel, CSV and shapefile data. It maps changing column names through fallback lists, decides which rows are in Ontario (province, then postal code, then address, then coordinates), validates coordinates, and merges duplicates by store ID, address, or location plus name. It exports GeoJSON to a single-page dashboard with a monthly time slider, cluster and heatmap layers, KPI cards, linked charts, filters and CSV export, served by a multithreaded Python HTTP server. A background file watcher rebuilds with atomic writes, and open browsers live-reload by polling a version file. Every rebuild saves a versioned snapshot and a change log of stores added, removed or changed, and unit tests cover malformed and edge-case input.",
+      "learned": "Real data is messier than any class dataset. Hundreds of stores had 1900-01-01 standing in for a missing approval date, so I fall back to the first year the store was seen and mark the date as estimated. Licence renewals looked like new openings until I kept the earliest approval date per store. Files still open in Excel or half-copied broke runs, so the pipeline now waits for them or reads the last saved version, and a run that finds zero stores keeps the previous data instead of blanking the dashboard."
     },
     {
       "id": "analytical-dashboard",
@@ -197,7 +214,7 @@
     { "date": "Apr 2026", "label": "Journey to the West (Unity game)", "note": "A team Unity game with stealth, permadeath and a boss fight.", "link": "#project-journey-to-the-west" },
     { "date": "2026", "label": "MSA Hacks 2026 exec, Western MSA Socials Associate Director", "note": "Led sponsorship for MSA Hacks (4 sponsors, $2,000) and ran logistics for 4 Western MSA events with 150+ attendees.", "link": "#school-western" },
     { "date": "Jul–Sep 2026", "label": "Day Camp Counselor, ISNA Canada", "note": "Supervised and mentored campers every day in Mississauga, and ran recreational and educational activities.", "link": "#about" },
-    { "date": "Oct 2026", "label": "Research Analyst at Western's HEALab", "note": "Information Science Research Analyst internship at Western University.", "link": "#work-healab" },
+    { "date": "Oct 2026", "label": "Research Analyst at Western's HEALab", "note": "Information Science Research Analyst internship at Western's HEALab. I built a self-updating dashboard that maps Ontario's cannabis retail rollout from 2,702 licensed stores.", "link": "#work-healab" },
     { "date": "Oct 2026", "label": "Western AI developer (volunteer)", "note": "Volunteer developer, working on Pico Park.", "link": "#school-western" },
     { "date": "Next", "label": "Summer 2027 internship", "note": "Looking for a Summer 2027 SWE internship.", "link": "#contact", "future": true },
     { "date": "May 2028", "label": "Graduating (BESc SE, Business Admin minor)", "note": "Expected graduation from Western.", "link": "#school-western", "future": true }
@@ -208,7 +225,7 @@
       "I'm a third-year software engineering student at Western, with a business minor on the side.",
       "From Oct 2025 to May 2026 I was a developer intern at Lawson, working on My Brain Pacer, an app that tracks how concussion patients recover.",
       "That's why I want to keep building healthcare software, especially around personalized medicine.",
-      "I just started as a research analyst at Western's HEALab, so I've got nothing to report from there yet.",
+      "I just started as a research analyst at Western's HEALab, where I built a data pipeline and an interactive map of Ontario's cannabis retail rollout.",
       "Away from the keyboard I coach youth basketball. Hence the court."
     ],
     "community": [

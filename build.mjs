@@ -211,11 +211,18 @@ function courtExtras() {
 }
 
 // Org logo on a white square (dark wordmarks), or nothing. Logos must be PNG.
+// With `logoDark` the square is dropped: `logo` shows in light theme, `logoDark` in dark.
 function logo(item) {
   if (!item.logo) return "";
-  const png = readFileSync(join(src, item.logo));
-  const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-  return `<span class="row-logo"><img src="${esc(item.logo)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></span>`;
+  const img = (file, cls) => {
+    const png = readFileSync(join(src, file));
+    const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    return `<img${cls ? ` class="${cls}"` : ""} src="${esc(file)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`;
+  };
+  if (item.logoDark) {
+    return `<span class="row-logo row-logo--bare">${img(item.logo, "logo-on-light")}${img(item.logoDark, "logo-on-dark")}</span>`;
+  }
+  return `<span class="row-logo">${img(item.logo)}</span>`;
 }
 
 // ---------- header / hero ----------
@@ -337,6 +344,7 @@ function schoolSection() {
           ${s.showGpa === true ? `<p class="row-scope">${t(s.gpa)}</p>` : ""}
         </div>
         <p class="row-meta mono"><span>${t(s.role)}</span><span>${t(s.range)}</span></p>
+        ${logo(s)}
       </li>
     </ol>
     <div class="split reveal">

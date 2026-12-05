@@ -778,6 +778,41 @@ html:not(.js) .js-only {
   height: auto;
 }
 
+/* logos with a light and a dark version sit straight on the page, no white square */
+.row-logo--bare {
+  padding: 0;
+  background: none;
+}
+
+.row-logo--bare img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.row-logo .logo-on-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .row-logo .logo-on-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .row-logo .logo-on-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .row-logo .logo-on-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .row-logo .logo-on-dark {
+    display: block;
+  }
+}
+
 .course-details {
   margin-top: 0;
 }

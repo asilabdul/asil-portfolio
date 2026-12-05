@@ -6,11 +6,8 @@ Visual system: full-width bone pages alternating with true-black chapters (the c
 
 ## Open questions (`data._todo`)
 
-> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.** The current PDF is for local preview only.
-
 Nothing unconfirmed is ever rendered. Open questions live in the `_todo` array at the top of `data.json`, and `node build.mjs` prints them on every build. If a fact is missing, the matching UI is simply left out (no placeholder chip, no "coming soon"). Currently open:
 
-- resume PDF without the phone number (see above)
 - Devpost URL (Devpost is omitted everywhere until it exists)
 - reply-time promise for the contact block, only if true
 - other work / co-op terms
@@ -80,8 +77,6 @@ All content lives in **`data.json`**. Rendering reads only from it.
 - **No status pill**, no analytics, no skill bars, no testimonials, no custom cursor, no scroll-jacking (the court's fly-in is a sticky element inside a tall section, driven by normal scrolling).
 
 ## Deploy
-
-> **Don't deploy until `src/Asil_Resume.pdf` is swapped for the version without the phone number.**
 
 Asil chose **Vercel**: import the repo; `vercel.json` already sets build command `node build.mjs` and output `dist`.
 
