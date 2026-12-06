@@ -2,7 +2,7 @@
 
 An interactive personal portfolio featuring a first-person Three.js WebGL basketball court navigator (with CSS-3D and flat SVG fallbacks) plus a clean recruiter view, built with a custom zero-dependency Node.js static site generator.
 
-**Live site:** [ballindacourt.vercel.app](https://ballindacourt.vercel.app)
+**Live site:** [asilabdul.vercel.app](https://asilabdul.vercel.app)
 
 ![Portfolio Basketball Court Demo](docs/screenshot-placeholder.png)
 <!-- Replace with a screenshot or short GIF of the 3D court navigation + recruiter view -->
