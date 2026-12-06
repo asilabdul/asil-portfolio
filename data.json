@@ -1,18 +1,5 @@
 {
-  "_todo": [
-    "Not rendered anywhere. Open questions for Asil; fill the real value into the matching field, then delete the line.",
-    "Reply-time promise for the contact block, only if true.",
-    "Brain Pacer: public demo / poster link if permitted (projects[0].links.demo).",
-    "More projects (class / hackathon / personal) with real GitHub links, and OK to list coursework? moreProjects[] stays hidden until then.",
-    "iSky year (moreProjects, hidden).",
-    "What I'm building now (about grid 'Building' column is left out until this exists — add currently.building).",
-    "Last term in one line (about grid 'Recently' column is left out until this exists — add currently.recently).",
-    "FAQ: exact Summer 2027 months.",
-    "FAQ: Summer 2027 location preference — Toronto / London / Remote?",
-    "Custom domain, if any (nothing registered).",
-    "Any project to hide? (old Lawson Work Study instance is already excluded). Cedar Fair Sales Associate is intentionally left off."
-  ],
-
+  "_todo": [],
   "person": {
     "name": "Asil",
     "fullName": "Asil Abdul Azeez",
