@@ -594,6 +594,8 @@ const html = `<!doctype html>
 <noscript><link rel="stylesheet" href="${FONTS}"></noscript>
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="main.js"></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#work">Skip to content</a>
