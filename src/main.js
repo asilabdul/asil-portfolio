@@ -79,7 +79,8 @@ function syncHeader() {
     return r.height > 0 && r.top <= y && r.bottom > y;
   });
   const dark = !!over && getComputedStyle(over).getPropertyValue("--chapter").trim() === "dark";
-  header.dataset.tone = dark ? "dark" : "light";
+  const tone = dark ? "dark" : "light";
+  if (header.dataset.tone !== tone) header.dataset.tone = tone;
 }
 const queueHeader = () => {
   if (headerQueued) return;
@@ -117,10 +118,16 @@ if ("IntersectionObserver" in window && !reduceMotion.matches && reveals.length)
 
 // ---------- hero portrait: built up block by block from the bottom, each block dropping into place ----------
 const portrait = document.querySelector(".hero-portrait");
+let heroSettled = Promise.resolve();
 if (portrait && !reduceMotion.matches) {
   const img = portrait.querySelector("img");
   portrait.classList.add("is-building");
-  const finish = () => portrait.classList.replace("is-building", "is-done");
+  let settle;
+  heroSettled = new Promise((r) => (settle = r));
+  const finish = () => {
+    portrait.classList.replace("is-building", "is-done");
+    settle();
+  };
   const build = () => {
     const { naturalWidth: w, naturalHeight: h } = img;
     const canvas = document.createElement("canvas");
@@ -270,10 +277,13 @@ const band = document.getElementById("court");
 if (band && "IntersectionObserver" in window) {
   const io = new IntersectionObserver(
     (entries) => {
-      if (entries.some((e) => e.isIntersecting) && !isRecruiter()) {
-        io.disconnect();
-        loadCourt();
-      }
+      if (!entries.some((e) => e.isIntersecting) || isRecruiter()) return;
+      io.disconnect();
+      // building the arena is main-thread work, so let the portrait finish first unless the visitor is already moving
+      const moving = new Promise((r) => addEventListener("scroll", r, { once: true, passive: true }));
+      const cap = new Promise((r) => setTimeout(r, 2500));
+      const visible = scrollY > 0 || band.getBoundingClientRect().top < innerHeight * 0.75;
+      (visible ? Promise.resolve() : Promise.race([heroSettled, moving, cap])).then(() => isRecruiter() || loadCourt());
     },
     { rootMargin: "600px 0px" }
   );

@@ -1,9 +1,10 @@
 // Renders data.json into a static, JS-optional dist/index.html.
 // Usage: node build.mjs
-import { readFile, writeFile, mkdir, copyFile, rm, cp } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, rm, readdir } from "node:fs/promises";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, "src");
@@ -217,7 +218,7 @@ function logo(item) {
   const img = (file, cls) => {
     const png = readFileSync(join(src, file));
     const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-    return `<img${cls ? ` class="${cls}"` : ""} src="${esc(file)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`;
+    return `<img${cls ? ` class="${cls}"` : ""} src="${asset(file)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`;
   };
   if (item.logoDark) {
     return `<span class="row-logo row-logo--bare">${img(item.logo, "logo-on-light")}${img(item.logoDark, "logo-on-dark")}</span>`;
@@ -243,7 +244,7 @@ function hero() {
   return `<section id="top" class="hero" aria-labelledby="h-hero">
     <div class="hero-id">
       <h1 id="h-hero" class="hero-name">${names}</h1>
-      <div class="hero-portrait"><img src="portrait.png" width="724" height="1024" alt="Pixel-art portrait of ${esc(person.name)}, arms crossed" decoding="async" fetchpriority="high"></div>
+      <div class="hero-portrait"><img src="${asset("portrait.png")}" width="724" height="1024" alt="Pixel-art portrait of ${esc(person.name)}, arms crossed" decoding="async" fetchpriority="high"></div>
     </div>
     <div class="hero-side">
       <p class="hero-intro">${t(person.intro)}</p>
@@ -569,6 +570,31 @@ function footer() {
   </footer>`;
 }
 
+// ---------- assets ----------
+// Everything here ships as assets/<name>.<content hash>.<ext>, so vercel.json can cache it forever.
+// Scripts are hashed after the modules they import, because the import paths are rewritten to hashed names first.
+const assets = new Map();
+async function addAsset(file) {
+  let body = await readFile(join(src, file));
+  if (file.endsWith(".js")) {
+    body = body.toString().replace(/((?:from |import\()")\.\/([^"]+)"/g, (_, pre, dep) => {
+      if (!assets.has(dep)) throw new Error(`${file} imports ${dep}, which has not been added yet`);
+      return `${pre}./${basename(assets.get(dep).path)}"`;
+    });
+  }
+  const hash = createHash("sha256").update(body).digest("hex").slice(0, 10);
+  const ext = extname(file);
+  assets.set(file, { body, path: `assets/${basename(file, ext)}.${hash}${ext}` });
+}
+const logoFiles = (await readdir(join(src, "logos"))).map((f) => `logos/${f}`);
+for (const f of ["vendor/three.module.min.js", "court3d.js", "court.js", "pickup.js", "main.js", "styles.css", "portrait.png", ...logoFiles]) {
+  await addAsset(f);
+}
+function asset(file) {
+  if (!assets.has(file)) throw new Error(`unknown asset ${file}`);
+  return assets.get(file).path;
+}
+
 // ---------- page ----------
 const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Xanh+Mono&amp;family=Instrument+Serif:ital@1&amp;display=swap";
 const desc = esc(person.metaDescription);
@@ -587,13 +613,14 @@ const html = `<!doctype html>
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter")}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t;if(localStorage.getItem("view")==="recruiter")d.classList.add("recruiter")}catch(e){}
+if(!d.classList.contains("recruiter"))["${asset("court3d.js")}","${asset("vendor/three.module.min.js")}"].forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.fetchPriority="low";l.href=h;document.head.append(l)})})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="${FONTS}"></noscript>
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="main.js"></script>
+<link rel="stylesheet" href="${asset("styles.css")}">
+<script type="module" src="${asset("main.js")}"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -622,13 +649,10 @@ ${footer()}
 
 // ---------- write ----------
 await rm(dist, { recursive: true, force: true });
-await mkdir(dist, { recursive: true });
+await mkdir(join(dist, "assets"), { recursive: true });
 await writeFile(join(dist, "index.html"), html);
-for (const f of ["styles.css", "main.js", "court.js", "court3d.js", "pickup.js", "favicon.svg", "portrait.png", L.resumePdf]) {
-  await copyFile(join(src, f), join(dist, f));
-}
-await cp(join(src, "logos"), join(dist, "logos"), { recursive: true });
-await cp(join(src, "vendor"), join(dist, "vendor"), { recursive: true });
+for (const { path, body } of assets.values()) await writeFile(join(dist, path), body);
+for (const f of ["favicon.svg", L.resumePdf]) await copyFile(join(src, f), join(dist, f));
 await writeFile(join(dist, ".nojekyll"), "");
 
 // Every internal anchor and local file must resolve — a dead link is worse than no link.

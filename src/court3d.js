@@ -126,13 +126,25 @@ function roundRect(g, x, y, w, h, r) {
   g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
 }
 
-export function initCourt3d() {
+// The court's canvases need these faces; painting before they arrive means painting (and uploading) everything twice.
+const CANVAS_FONTS = [`600 40px ${SANS}`, `800 40px ${SANS}`, `900 40px ${SANS}`, `500 40px ${MONO}`, `600 40px ${MONO}`, `700 40px ${MONO}`];
+async function loadFonts(text) {
+  if (!document.fonts?.load) return false;
+  const sheet = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"][media="print"]');
+  if (sheet) await new Promise((r) => ["load", "error"].forEach((t) => sheet.addEventListener(t, r, { once: true })));
+  const faces = await Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f, text)));
+  return faces.every((f) => f.length);
+}
+
+export async function initCourt3d() {
   const band = document.getElementById("court");
   const dataEl = document.getElementById("court-data");
   if (!band || !dataEl) return null;
   if (band._court3d) return band._court3d;
   const forced = new URLSearchParams(location.search).get("court");
   if (forced && forced !== "webgl") return null;
+
+  const fontsReady = await Promise.race([loadFonts(`${dataEl.textContent}${dataEl.textContent.toUpperCase()}0123456789:%★●…`).catch(() => false), wait(1500).then(() => false)]);
 
   let renderer;
   try {
@@ -142,7 +154,7 @@ export function initCourt3d() {
     return null;
   }
   try {
-    band._court3d = build(band, JSON.parse(dataEl.textContent), renderer);
+    band._court3d = build(band, JSON.parse(dataEl.textContent), renderer, fontsReady);
     return band._court3d;
   } catch (err) {
     renderer.dispose();
@@ -150,7 +162,7 @@ export function initCourt3d() {
   }
 }
 
-function build(band, D, renderer) {
+function build(band, D, renderer, fontsReady) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = matchMedia("(pointer: coarse)").matches;
   const small = coarse || Math.min(screen.width, screen.height) < 700;
@@ -158,6 +170,7 @@ function build(band, D, renderer) {
   const projectsById = Object.fromEntries(D.projects.map((p) => [p.id, p]));
   const shotIds = D.shots.filter((id) => projectsById[id]).slice(0, SHOT_SPOTS.length);
   const redraws = [];
+  const textures = [];
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
   // ---------- renderer / scene ----------
@@ -196,6 +209,7 @@ function build(band, D, renderer) {
     };
     run();
     redraws.push(run);
+    textures.push(t);
     t.redraw = run;
     return t;
   };
@@ -410,6 +424,10 @@ function build(band, D, renderer) {
     new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.95 })
   );
   ground.position.y = -0.03;
+  // Opaque things draw nearest-first (small objects and fans, then seats and floor, steps, ground), so pixels
+  // that end up covered are rejected by depth before they run the lighting shader.
+  floor.renderOrder = 1;
+  ground.renderOrder = 3;
   scene.add(ground);
 
   // ---------- zone decals ----------
@@ -596,11 +614,25 @@ function build(band, D, renderer) {
       m4.compose(V(px, h / 2, pz), new THREE.Quaternion(), V(sx, h, sz));
       stepMesh.setMatrixAt(i, m4);
     });
-    const seatMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.45, 0.9, 0.5), new THREE.MeshLambertMaterial({ color: 0x24201d }), seats.length);
-    seats.forEach(([x, h, z], i) => {
-      m4.makeTranslation(x, h + 0.45, z);
-      seatMesh.setMatrixAt(i, m4);
-    });
+    // seats and fans are split into sections so the ones out of view are culled, in the reflection pass too
+    const sections = (list) => {
+      const out = new Map();
+      for (const s of list) {
+        const onX = Math.abs(s[2]) > 47 && Math.abs(s[0]) < 63;
+        const [along, across, len] = onX ? [s[0], s[2], 124] : [s[2], s[0], 92];
+        const key = `${onX}${across > 0}${clamp(Math.floor((along / len + 0.5) * 3), 0, 2)}`;
+        out.has(key) ? out.get(key).push(s) : out.set(key, [s]);
+      }
+      return [...out.values()];
+    };
+    const seatGeo = new THREE.BoxGeometry(1.45, 0.9, 0.5);
+    const seatMat = new THREE.MeshLambertMaterial({ color: 0x24201d });
+    for (const list of sections(seats)) {
+      const mesh = new THREE.InstancedMesh(seatGeo, seatMat, list.length);
+      list.forEach(([x, h, z], i) => mesh.setMatrixAt(i, m4.makeTranslation(x, h + 0.45, z)));
+      mesh.renderOrder = 1;
+      scene.add(mesh);
+    }
     const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     fanMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, crowdUniforms);
@@ -613,17 +645,24 @@ function build(band, D, renderer) {
           transformed.y += sin(uTime * 1.7 + ph) * 0.05 + max(0.0, sin(uTime * 10.0 + ph * 3.0)) * uCheer * 1.2;`
         );
     };
-    const fans = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.55, 1.1, 3, 8), fanMat, fanSpots.length);
+    const fanGeo = new THREE.CapsuleGeometry(0.55, 1.1, 3, 8);
     const palette = ["#2b2b2b", "#3c3a37", "#57524c", "#1f2a3a", "#7a2a10", "#c2410c", "#e6e1d6", "#3d4a2e", "#6b5a45", "#8a8378"].map(
       (c) => new THREE.Color(c)
     );
-    fanSpots.forEach(([x, y, z, t], i) => {
-      const sc = 0.9 + t * 0.2;
-      m4.compose(V(x, y, z), new THREE.Quaternion(), V(sc, sc, sc));
-      fans.setMatrixAt(i, m4);
-      fans.setColorAt(i, palette[Math.floor(t * 997) % palette.length]);
-    });
-    scene.add(stepMesh, seatMesh, fans);
+    for (const list of sections(fanSpots)) {
+      const mesh = new THREE.InstancedMesh(fanGeo, fanMat, list.length);
+      list.forEach(([x, y, z, t], i) => {
+        const sc = 0.9 + t * 0.2;
+        m4.compose(V(x, y, z), new THREE.Quaternion(), V(sc, sc, sc));
+        mesh.setMatrixAt(i, m4);
+        mesh.setColorAt(i, palette[Math.floor(t * 997) % palette.length]);
+      });
+      mesh.computeBoundingSphere();
+      mesh.boundingSphere.radius += 1.5; // the shader makes them jump
+      scene.add(mesh);
+    }
+    stepMesh.renderOrder = 2;
+    scene.add(stepMesh);
   }
 
   const ribbonItems = D.ribbon.map((s) => String(s).toUpperCase());
@@ -658,6 +697,7 @@ function build(band, D, renderer) {
     return t;
   })();
   const ribbons = [];
+  redraws.push(() => ribbons.forEach((t) => (t.needsUpdate = true)));
   const addRibbon = (len, h, pos, rotY) => {
     const t = ribbonTex.clone();
     t.repeat.x = len / h / ribbonTex.aspect;
@@ -1799,6 +1839,7 @@ function build(band, D, renderer) {
       lit += b.level / banks.length;
       b.mat.color.setRGB(1, 0.95, 0.86).multiplyScalar(0.05 + b.level * 5);
       b.cone.material.uniforms.uOpacity.value = b.level * (small ? 0.05 : 0.07);
+      b.cone.visible = b.level > 0;
     }
     key.intensity = 1.25 * lit;
     for (const f of fills) f.intensity = 0.4 * lit;
@@ -1811,6 +1852,7 @@ function build(band, D, renderer) {
     scene.fog.far = lerp(620, 260, e);
     reflUniform.value = 0.3 * lit;
     dust.material.opacity = 0.55 * lit;
+    dust.visible = lit > 0;
     dust.rotation.y = time * 0.01;
     dust.position.y = Math.sin(time * 0.15) * 0.8;
 
@@ -1911,6 +1953,7 @@ function build(band, D, renderer) {
       }
       flashes.pts.material.opacity = Math.min(1, flashes.t) * (0.5 + Math.random() * 0.5);
     } else flashes.pts.material.opacity = 0;
+    flashes.pts.visible = flashes.pts.material.opacity > 0;
 
     clockTick -= dt;
     if (clockTick <= 0) {
@@ -1930,6 +1973,8 @@ function build(band, D, renderer) {
       d.level += (target - d.level) * (1 - Math.exp(-10 * dt));
       const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
       const base = lit * smooth(0.8, 1, u);
+      d.fill.visible = base > 0;
+      if (d.edge) d.edge.visible = base > 0;
       d.fill.material.opacity = base * (0.03 + 0.02 * pulse + d.level * 0.22);
       if (d.edge) d.edge.material.opacity = base * (0.15 + 0.1 * pulse + d.level * 0.85);
     }
@@ -1961,13 +2006,97 @@ function build(band, D, renderer) {
     }
   }
 
+  // The floor can only be on screen if some corner of the view points below the horizon.
+  function floorInView() {
+    camera.updateMatrixWorld();
+    const e = camera.matrixWorld.elements;
+    const t = Math.tan((camera.fov * Math.PI) / 360);
+    return -e[9] - Math.abs(e[5]) * t - Math.abs(e[1]) * t * camera.aspect < 0;
+  }
+
   function render() {
-    if (reflect && reflUniform.value > 0.01) renderReflection();
+    const mirrored = reflect && reflUniform.value > 0.01 && floorInView();
+    if (mirrored) renderReflection();
     if (shadowDirty) {
       renderer.shadowMap.needsUpdate = true;
       shadowDirty = false;
     }
+    // the reflection pass has just updated every world matrix
+    scene.matrixWorldAutoUpdate = !mirrored;
     renderer.render(scene, camera);
+    scene.matrixWorldAutoUpdate = true;
+  }
+
+  // Compile shaders off the main thread and upload textures a few at a time, so the first frame doesn't freeze the page.
+  let ready = false;
+  const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+  // Resolves once the GPU has worked through everything queued so far; the next draw would otherwise block on it.
+  async function gpuIdle() {
+    const gl = renderer.getContext();
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) return;
+    gl.flush();
+    const t0 = performance.now();
+    do await wait(8);
+    while (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 1500);
+    gl.deleteSync(fence);
+  }
+  async function warmUp() {
+    if (reflect) {
+      renderer.setRenderTarget(reflRT);
+      const mirrorPrograms = renderer.compileAsync(scene, mirrorCam);
+      renderer.setRenderTarget(null);
+      await mirrorPrograms;
+      await nextFrame();
+    }
+    await renderer.compileAsync(scene, camera);
+    await nextFrame();
+    renderer.initTexture(floorTex);
+    await gpuIdle();
+    for (const t of textures) if (t !== floorTex) renderer.initTexture(t);
+    await gpuIdle();
+    if (reflect) await firstDraws(renderReflection);
+    await firstDraws(() => {
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+    });
+    shadowDirty = true;
+  }
+
+  // An object's first draw is slow (program setup, buffer upload). Do them all in short slices into a single pixel,
+  // including effects that are hidden for now, so nothing hitches when the lights or the reflection come on.
+  async function firstDraws(draw) {
+    const all = [];
+    scene.traverse((o) => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && all.push(o));
+    for (let i = 0; i < all.length; ) {
+      const t0 = performance.now();
+      const saved = all.map((o) => [o.visible, o.frustumCulled]);
+      for (const o of all) {
+        o.layers.disableAll();
+        o.visible = true;
+        o.frustumCulled = false;
+      }
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.setScissorTest(true);
+      reflRT?.scissor.set(0, 0, 1, 1);
+      if (reflRT) reflRT.scissorTest = true;
+      try {
+        while (i < all.length && performance.now() - t0 < 8) {
+          const batch = all.slice(i, (i += 4));
+          for (const o of batch) o.layers.enable(0);
+          draw();
+          for (const o of batch) o.layers.disableAll();
+        }
+      } finally {
+        renderer.setScissorTest(false);
+        if (reflRT) reflRT.scissorTest = false;
+        all.forEach((o, k) => {
+          o.layers.set(0);
+          [o.visible, o.frustumCulled] = saved[k];
+        });
+      }
+      await nextFrame();
+    }
   }
 
   let running = false;
@@ -1981,7 +2110,7 @@ function build(band, D, renderer) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     // drop resolution on slow machines rather than stutter
-    slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2);
+    slow = ready && dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 45 && dpr > 1) {
       dpr = Math.max(1, dpr - 0.25);
       slow = 0;
@@ -1989,7 +2118,7 @@ function build(band, D, renderer) {
     }
     try {
       update(dt);
-      render();
+      if (ready) render();
     } catch (err) {
       running = false;
       console.warn("court3d: render loop stopped", err);
@@ -2024,9 +2153,13 @@ function build(band, D, renderer) {
   new ResizeObserver(resize).observe(sticky);
   resize();
   new IntersectionObserver((entries) => (entries.some((x) => x.isIntersecting) ? start() : stop())).observe(track);
-  if (document.fonts) {
-    document.fonts.addEventListener?.("loadingdone", () => redraws.forEach((r) => r()));
-    Promise.race([document.fonts.ready, wait(3000)]).then(() => redraws.forEach((r) => r()));
+  Promise.race([warmUp(), wait(4000)])
+    .catch((err) => console.warn("court3d: warm-up skipped", err))
+    .then(() => (ready = true));
+  if (document.fonts && !fontsReady) {
+    const repaint = () => redraws.forEach((r) => r());
+    document.fonts.addEventListener?.("loadingdone", repaint);
+    Promise.race([document.fonts.ready, wait(3000)]).then(repaint);
   }
 
   return {
