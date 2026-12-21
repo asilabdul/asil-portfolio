@@ -35,12 +35,18 @@
   "work": [
     {
       "id": "healab",
-      "org": "Western University",
+      "org": "HEALab, Western University",
       "badge": "HEALab",
       "logo": "logos/healab.png",
       "role": "Information Science Research Analyst (Internship)",
       "range": "Oct 2026 – Present · Hybrid · London, Ontario",
-      "scope": "I build data tools for HEALab, and my first one is a dashboard that maps how cannabis retail spread across Ontario after legalization. The lab tracks every licensed store in a master spreadsheet, and I built the software that turns it into something you can explore. A Python pipeline reads the lab's Excel, CSV and shapefile data and cleans about 4,900 messy records into 2,702 unique stores across 305 municipalities. It fixes swapped or missing-sign coordinates, rolls old municipalities like Etobicoke into Toronto, merges duplicate stores, and works out whether each one is open, closed or pending. The dashboard is a JavaScript single-page app with Leaflet and Chart.js: you can play a month-by-month timeline from October 2018 to now, switch between points, clusters and a heatmap, filter by region or status, and export what you're looking at to CSV. The part I'm proudest of is that it maintains itself. Someone drops the new weekly file into a folder, a background watcher rebuilds the data, and every open browser reloads within about 10 seconds. Bad rows never crash a run; they go into a review list (about 700 so far) so the lab can fix them at the source, and personal fields like manager names and phone numbers never leave the pipeline."
+      "summary": "I build data tools for the lab. The first is a dashboard that maps how cannabis retail spread across Ontario after legalization.",
+      "points": [
+        "A Python pipeline reads the lab's Excel, CSV and shapefile data and cleans about 4,900 messy records into 2,702 unique stores across 305 municipalities. It fixes swapped coordinates, rolls old municipalities like Etobicoke into Toronto, and merges duplicates.",
+        "The dashboard is a JavaScript single-page app with Leaflet and Chart.js. You can play a month-by-month timeline from October 2018, switch between points, clusters and a heatmap, filter by region or status, and export to CSV.",
+        "It maintains itself, which is the part I'm proudest of. Someone drops the new weekly file into a folder, and every open browser reloads within about 10 seconds.",
+        "Bad rows never crash a run. They go into a review list, about 700 so far, so the lab can fix them at the source. Personal fields like manager names and phone numbers never leave the pipeline."
+      ]
     },
     {
       "id": "lawson",
@@ -49,7 +55,14 @@
       "logo": "logos/lawson.png",
       "role": "Software Developer Intern",
       "range": "Oct 2025 – May 2026 · London, Ontario",
-      "scope": "I built REST API endpoints (Node.js/Express, MongoDB) for My Brain Pacer, a React Native app that tracks head-injury recovery. It's in a trial at St. Joseph's Healthcare London, and Firebase handles auth and real-time data. I also spent time on speed: I memoized the note, task and calendar views, loaded dashboard data concurrently, filtered calendar events on the server, and persisted Firebase ID tokens so API calls stayed authenticated. Day to day I watched the app's health and triaged bugs each sprint, tracking them through pull-request review until they were closed. I talked to researchers and clinicians about what they needed, tested prototypes with them, and wrote root-cause analyses after major incidents and milestones. I used Claude and Cursor to move faster, then wrote up the patterns that worked so the rest of the team could reuse them.",
+      "summary": "I built REST API endpoints for My Brain Pacer, a React Native app that tracks head-injury recovery. It's in a trial at St. Joseph's Healthcare London.",
+      "points": [
+        "The API runs on Node.js/Express and MongoDB, with Firebase handling auth and real-time data.",
+        "I made the app faster: memoized note, task and calendar views, dashboard data loaded concurrently, and calendar events filtered on the server.",
+        "I triaged bugs each sprint and tracked them through pull-request review until they were closed.",
+        "I talked to researchers and clinicians about what they needed, tested prototypes with them, and wrote root-cause analyses after major incidents.",
+        "I used Claude and Cursor to move faster, then wrote up the patterns that worked so the rest of the team could reuse them."
+      ],
       "note": "The code is private, but I'm happy to talk through how I approached it."
     }
   ],
@@ -75,13 +88,7 @@
           { "code": "ECE 4436A", "name": "Networking" },
           { "code": "SE 3351A", "name": "Software Project Process Management" }
         ]
-      },
-      "campus": [
-        "Western MSA, Socials Associate Director (Sep 2025 – present, member for 2 years). I ran logistics for 4 events with 150+ attendees, from vendors to venues. We used student feedback to grow attendance about 20% semester over semester.",
-        "MSA Hacks 2026, organizing committee/exec. I led sponsorship (4 sponsors, $2,000 total) and helped coordinate the budget and event logistics.",
-        "Western AI, volunteer developer (Oct 2026 – present). I'm working on Pico Park.",
-        "I coach and mentor youth basketball."
-      ]
+      }
     }
   ],
 
@@ -92,6 +99,12 @@
       "featured": true,
       "date": "Oct 2025 – May 2026",
       "oneLiner": "A React Native app that tracks head-injury recovery. It's in a trial at St. Joseph's Healthcare London.",
+      "image": { "file": "shots/brain-pacer.webp", "alt": "Four screens of the app, filled with sample data: home, calendar, to-do list and notes", "phoneCrop": "848 / 900" },
+      "highlights": [
+        "REST API endpoints in Node.js/Express and MongoDB, with Firebase for auth and real-time data.",
+        "Faster note, task and calendar views, through memoizing, concurrent loading and filtering on the server.",
+        "Requirements and prototype tests with the researchers and clinicians who use it."
+      ],
       "context": "Internship at Lawson",
       "team": "Team of 4",
       "myPart": "REST APIs (Node.js/Express, MongoDB), data-flow fixes, bug triage, requirements and RCAs with clinicians, and Claude/Cursor patterns for the team",
@@ -107,9 +120,14 @@
       "featured": false,
       "date": "Oct 2026 – Present",
       "oneLiner": "An interactive map of how cannabis stores spread across Ontario after legalization. It updates itself when new data arrives.",
+      "highlights": [
+        "A Python pipeline that turns messy Excel, CSV and shapefile data into one clean record per store.",
+        "A map with a monthly time slider, clusters, a heatmap, filters and CSV export.",
+        "A file watcher that rebuilds the data and reloads every open browser when a new file lands."
+      ],
       "context": "Research role at Western's HEALab",
       "team": "Solo",
-      "myPart": "the data pipeline, the dashboard, the auto-update loop and the tests",
+      "myPart": "The data pipeline, the dashboard, the auto-update loop and the tests",
       "tech": ["Python", "JavaScript", "Leaflet", "Chart.js", "openpyxl", "pyshp", "GeoJSON", "HTML/CSS", "Git"],
       "links": {},
       "privateNote": "The code and data stay with the lab, but I'm happy to walk through how it works.",
@@ -117,11 +135,36 @@
       "learned": "Real data is messier than any class dataset. Hundreds of stores had 1900-01-01 standing in for a missing approval date, so I fall back to the first year the store was seen and mark the date as estimated. Licence renewals looked like new openings until I kept the earliest approval date per store. Files still open in Excel or half-copied broke runs, so the pipeline now waits for them or reads the last saved version, and a run that finds zero stores keeps the previous data instead of blanking the dashboard."
     },
     {
+      "id": "journey-to-the-west",
+      "name": "Journey to the West",
+      "featured": false,
+      "date": "Apr 2026",
+      "oneLiner": "A team Unity game with stealth, permadeath and a boss fight.",
+      "image": { "file": "shots/journey-boss.webp", "alt": "Pixel-art boss fight: a large armoured samurai swings two blades at the small player character" },
+      "highlights": [
+        "Guards that walk set routes and follow rules for spotting the player.",
+        "Permadeath, so every mistake counts.",
+        "The boss encounter."
+      ],
+      "context": "Team project",
+      "team": "Team project",
+      "myPart": "Core gameplay systems in C#",
+      "tech": ["Unity", "C#"],
+      "links": {},
+      "built": "Stealth detection and guard patrols (guards walk set routes and have rules for spotting the player), plus permadeath and the boss encounter.",
+      "learned": "How to get my systems working with my teammates' systems in one game, then keep tweaking until it played well."
+    },
+    {
       "id": "analytical-dashboard",
       "name": "Analytical Data Dashboard",
       "featured": false,
       "date": "May 2025",
       "oneLiner": "A full-stack web service with REST endpoints for managing and visualizing datasets.",
+      "highlights": [
+        "REST endpoints to manage and visualize datasets.",
+        "Normalized PostgreSQL schemas, with queries tuned through Spring Data JPA.",
+        "Everything in Docker, so it runs the same across environments."
+      ],
       "context": "Personal",
       "team": "Solo",
       "tech": ["Java", "Spring Boot", "Spring Data JPA", "PostgreSQL", "Docker", "REST API", "Git"],
@@ -134,7 +177,13 @@
       "name": "Blazeways Navigator",
       "featured": false,
       "date": "Jan 2025",
-      "oneLiner": "Tracks wildfires in real time and routes people out of danger zones. It also shows safe zones and hospitals, takes evacuation requests, and helps coordinate emergency services.",
+      "oneLiner": "A wildfire evacuation prototype. It maps hospitals and shelters near you and gives you road directions to them.",
+      "image": { "file": "shots/blazeways-route.webp", "alt": "Turn-by-turn directions through downtown Kelowna, with the route drawn on a tilted 3D map" },
+      "highlights": [
+        "Shows nearby hospitals and shelters on a map, with the distance and drive time to each.",
+        "Gets road directions from Mapbox and guides you turn by turn.",
+        "Our final presentation was voted best in the group."
+      ],
       "context": "Class project",
       "team": "Team of 6",
       "myPart": "Mapbox routing",
@@ -142,22 +191,8 @@
       "links": {
         "github": "https://github.com/asilabdul/blazeways-navigator"
       },
-      "built": "I loaded the fire-area data, requested directions from Mapbox, and picked evacuation routes. We scaffolded it with Lovable and I refined it in TypeScript.",
+      "built": "I requested directions from Mapbox and turned them into routes to nearby hospitals and shelters. We scaffolded it with Lovable and I refined it in TypeScript.",
       "learned": "My first real agile loop, with daily standups and retros. Our final presentation was voted best in the group."
-    },
-    {
-      "id": "journey-to-the-west",
-      "name": "Journey to the West",
-      "featured": false,
-      "date": "Apr 2026",
-      "oneLiner": "A team Unity game with stealth, permadeath and a boss fight.",
-      "context": "Team project",
-      "team": "Team project",
-      "myPart": "Core gameplay systems in C#",
-      "tech": ["Unity", "C#"],
-      "links": {},
-      "built": "Stealth detection and guard patrols (guards walk set routes and have rules for spotting the player), plus permadeath and the boss encounter.",
-      "learned": "How to get my systems working with my teammates' systems in one game, then keep tweaking until it played well."
     }
   ],
   "moreProjects": [
@@ -177,16 +212,13 @@
     }
   ],
 
-  "experiments": [],
-  "experimentsEmpty": "Shootaround. Nothing I'd call an experiment yet.",
-
   "skills": {
     "lines": [
-      { "label": "Languages", "note": "Comfortable · Python · TypeScript/JavaScript · Java · C# · SQL · HTML · CSS" },
-      { "label": "Frameworks & libraries", "note": "Comfortable · React · Next.js · React Native · Node.js/Express · FastAPI · Spring Boot · Unity" },
-      { "label": "Databases", "note": "Comfortable · PostgreSQL · MongoDB · Firebase" },
-      { "label": "Tools", "note": "Comfortable · Git · GitLab · Docker · Linux · AWS · Jira · Mapbox · Firebase Auth" },
-      { "label": "Practices", "note": "Comfortable · Agile Development · TDD · CI/CD · REST API Design · SDLC · Root Cause Analysis" }
+      { "label": "Languages", "note": "Python · TypeScript/JavaScript · Java · C# · SQL · HTML · CSS" },
+      { "label": "Frameworks & libraries", "note": "React · Next.js · React Native · Node.js/Express · FastAPI · Spring Boot · Unity" },
+      { "label": "Databases", "note": "PostgreSQL · MongoDB · Firebase" },
+      { "label": "Tools", "note": "Git · GitLab · Docker · Linux · AWS · Jira · Mapbox · Firebase Auth" },
+      { "label": "Practices", "note": "Agile Development · TDD · CI/CD · REST API Design · SDLC · Root Cause Analysis" }
     ],
     "comfortable": ["Python", "TypeScript", "JavaScript", "Java", "C#", "SQL", "HTML", "CSS", "React", "Next.js", "React Native", "Node.js", "Express", "FastAPI", "Spring Boot", "Unity", "PostgreSQL", "MongoDB", "Firebase", "Git", "GitLab", "Docker", "Linux", "Jira", "Mapbox"],
     "learning": ["Database Management", "Cloud (AWS)", "AI/ML"],
@@ -199,10 +231,10 @@
     { "date": "2025", "label": "First projects and coursework builds", "note": "Blazeways Navigator (Jan 2025, class project) and the Analytical Data Dashboard (May 2025, personal).", "link": "#projects" },
     { "date": "Oct 2025 – May 2026", "label": "Software Developer Intern at Lawson (My Brain Pacer)", "note": "Built REST API endpoints (Node.js/Express, MongoDB) for My Brain Pacer, a React Native app that tracks head-injury recovery.", "link": "#work-lawson" },
     { "date": "Apr 2026", "label": "Journey to the West (Unity game)", "note": "A team Unity game with stealth, permadeath and a boss fight.", "link": "#project-journey-to-the-west" },
-    { "date": "2026", "label": "MSA Hacks 2026 exec, Western MSA Socials Associate Director", "note": "Led sponsorship for MSA Hacks (4 sponsors, $2,000) and ran logistics for 4 Western MSA events with 150+ attendees.", "link": "#school-western" },
+    { "date": "2026", "label": "MSA Hacks 2026 exec, Western MSA Socials Associate Director", "note": "Led sponsorship for MSA Hacks (4 sponsors, $2,000) and ran logistics for 4 Western MSA events with 150+ attendees.", "link": "#about" },
     { "date": "Jul–Sep 2026", "label": "Day Camp Counselor, ISNA Canada", "note": "Supervised and mentored campers every day in Mississauga, and ran recreational and educational activities.", "link": "#about" },
     { "date": "Oct 2026", "label": "Research Analyst at Western's HEALab", "note": "Information Science Research Analyst internship at Western's HEALab. I built a self-updating dashboard that maps Ontario's cannabis retail rollout from 2,702 licensed stores.", "link": "#work-healab" },
-    { "date": "Oct 2026", "label": "Western AI developer (volunteer)", "note": "Volunteer developer, working on Pico Park.", "link": "#school-western" },
+    { "date": "Oct 2026", "label": "Western AI developer (volunteer)", "note": "Volunteer developer, working on Pico Park.", "link": "#about" },
     { "date": "Next", "label": "Summer 2027 internship", "note": "Looking for a Summer 2027 SWE internship.", "link": "#contact", "future": true },
     { "date": "May 2028", "label": "Graduating (BESc SE, Business Admin minor)", "note": "Expected graduation from Western.", "link": "#school-western", "future": true }
   ],
@@ -225,11 +257,6 @@
     ]
   },
 
-  "currently": {
-    "term": "Fall 2026: SE courses plus the new HEALab role",
-    "learning": ["Database Management", "Cloud (AWS)", "AI/ML"]
-  },
-
   "faq": [
     { "q": "When are you available?", "a": "Summer 2027, for an internship." },
     { "q": "Where are you based / can you relocate?", "a": "I'm in the London/Toronto area." },
@@ -239,13 +266,13 @@
 
   "court": {
     "zones": [
-      { "id": "center", "key": "1", "label": "center court", "section": "about", "target": "#about", "hint": "me in 10 seconds" },
-      { "id": "paint", "key": "2", "label": "the paint", "section": "work", "target": "#work", "hint": "where the work gets done" },
-      { "id": "arc", "key": "3", "label": "three-point arc", "section": "projects", "target": "#projects", "hint": "every project is a shot" },
-      { "id": "sideline", "key": "4", "label": "sideline", "section": "timeline", "target": "#timeline", "hint": "walk the journey" },
-      { "id": "bench", "key": "5", "label": "the bench", "section": "school", "target": "#school", "hint": "coursework, campus, coaching" },
-      { "id": "hoop", "key": "6", "label": "the hoop", "section": "resume + contact", "target": "#contact", "hint": "resume and email" },
-      { "id": "corner", "key": "7", "label": "practice corner", "section": "experiments", "target": "#experiments", "hint": "shootaround" }
+      { "id": "paint", "key": "1", "label": "the paint", "section": "work", "target": "#work", "hint": "where the work gets done" },
+      { "id": "arc", "key": "2", "label": "three-point arc", "section": "projects", "target": "#projects", "hint": "every project is a shot" },
+      { "id": "corner", "key": "3", "label": "practice corner", "section": "skills", "target": "#skills", "hint": "the tools I keep sharp" },
+      { "id": "bench", "key": "4", "label": "the bench", "section": "school", "target": "#school", "hint": "coursework this term" },
+      { "id": "sideline", "key": "5", "label": "sideline", "section": "timeline", "target": "#timeline", "hint": "walk the journey" },
+      { "id": "center", "key": "6", "label": "center court", "section": "about", "target": "#about", "hint": "me in 10 seconds" },
+      { "id": "hoop", "key": "7", "label": "the hoop", "section": "resume + contact", "target": "#contact", "hint": "resume and email" }
     ]
   },
 
@@ -253,6 +280,6 @@
     "title": "Asil · Software Engineering '28 at Western · Summer 2027 internships",
     "builtWith": "plain HTML/CSS/JS + one data file",
     "hostedOn": "Vercel",
-    "fonts": "Inter Tight, Xanh Mono + Instrument Serif"
+    "fonts": "Inter Tight + Instrument Serif"
   }
 }

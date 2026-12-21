@@ -64,10 +64,10 @@ function socialBtns() {
 const sep = ` <span class="sep" aria-hidden="true">·</span> `;
 const pad = (i) => String(i + 1).padStart(2, "0");
 
-// "(Zone 2 — the paint)" eyebrow for any section the court points at.
+// "(the paint)" eyebrow for any section the court points at.
 function zoneTag(target) {
   const z = data.court.zones.find((x) => x.target === target);
-  return z ? `Zone ${z.key} — ${z.label}` : "";
+  return z ? z.label : "";
 }
 
 function secHead(id, eyebrow, title, cls = "") {
@@ -230,10 +230,10 @@ function logo(item) {
 function header() {
   return `<header class="site-header" data-tone="light">
     <nav class="primary-nav" aria-label="Primary">
-      <a href="#about">About</a>
       <a href="#work">Work</a>
       <a href="#projects">Projects</a>
       <a href="#timeline">Timeline</a>
+      <a href="#about">About</a>
     </nav>
   </header>`;
 }
@@ -294,8 +294,8 @@ function courtSection() {
   return `<section id="court" class="court-band ink" data-chapter="dark" aria-labelledby="h-court">
     ${courtData()}
     <header class="sec-head reveal">
-      <p class="eyebrow">(The court — visual navigation)</p>
-      <h2 id="h-court" class="display court-title"><span class="solid">The court</span> <span class="outline">is the menu.</span></h2>
+      <p class="eyebrow">(Explore)</p>
+      <h2 id="h-court" class="display court-title">The court <br>is the menu.</h2>
     </header>
     <p class="court-hint mono">Click a zone to jump <span class="hint-3d">· drag to look around</span> · <a href="#work" data-recruiter-on>skip to the list</a> <button class="reset-view" type="button" hidden>Reset view</button></p>
     <div class="court-stage" data-mode="auto">
@@ -305,7 +305,7 @@ function courtSection() {
       </div>
     </div>
     <ol class="zone-legend mono" aria-label="Court zones">${data.court.zones
-      .map((z) => `<li><a href="${z.target}" data-zone-legend="${z.id}"><kbd>${esc(z.key)}</kbd> ${esc(z.label)} → ${esc(z.section)}</a></li>`)
+      .map((z) => `<li><a href="${z.target}" data-zone-legend="${z.id}"><kbd>${esc(z.key)}</kbd> ${esc(z.label)}: ${esc(z.section)}</a></li>`)
       .join("")}</ol>
   </section>`;
 }
@@ -314,12 +314,11 @@ function courtSection() {
 function workSection() {
   const items = data.work
     .map(
-      (w, i) => `<li class="row reveal" id="work-${w.id}">
-        <span class="row-index mono">${pad(i)}</span>
+      (w) => `<li class="row reveal" id="work-${w.id}">
         <div class="row-main">
           <h3 class="row-title">${t(w.org)}</h3>
-          <p class="row-scope">${t(shortText(w.scope, 150))}</p>
-          <details class="work-details"><summary>More about this role</summary><p>${t(w.scope)}</p></details>
+          <p class="row-scope">${t(w.summary)}</p>
+          <details class="more"><summary>What I did there</summary><ul class="points">${w.points.map((x) => `<li>${t(x)}</li>`).join("")}</ul>${w.note ? `<p class="muted">${t(w.note)}</p>` : ""}</details>
         </div>
         <p class="row-meta mono"><span>${t(w.role)}</span><span>${t(w.range)}</span></p>
         ${logo(w)}
@@ -339,7 +338,6 @@ function schoolSection() {
     ${secHead("school", zoneTag("#school"), "School")}
     <ol class="rows">
       <li class="row reveal" id="school-${s.id}">
-        <span class="row-index mono">01</span>
         <div class="row-main">
           <h3 class="row-title">${t(s.org)}</h3>
           ${s.showGpa === true ? `<p class="row-scope">${t(s.gpa)}</p>` : ""}
@@ -350,14 +348,10 @@ function schoolSection() {
     </ol>
     <div class="split reveal">
       <h3 class="eyebrow">(${t(s.thisTerm.label)})</h3>
-      <details class="work-details course-details">
+      <details class="more course-details">
         <summary>Courses I'm taking this term (${s.thisTerm.courses.length})</summary>
         <ul class="course-grid mono">${courses}</ul>
       </details>
-    </div>
-    <div class="split reveal">
-      <h3 class="eyebrow">(Campus)</h3>
-      <ul class="lines">${s.campus.map((c) => `<li>${t(c)}</li>`).join("")}</ul>
     </div>
   </section>`;
 }
@@ -369,38 +363,42 @@ function projectLinks(p) {
   return out.length ? `<p class="project-links mono">${out.join(sep)}</p>` : "";
 }
 
-function projectRow(p, i) {
-  const team = p.myPart ? `${t(p.team)} — my part: ${t(p.myPart)}` : t(p.team);
+function projectShot(p) {
+  if (!p.image) return "";
+  const { width, height } = webpSize(assets.get(p.image.file).body);
+  return `<img class="project-shot" src="${asset(p.image.file)}" alt="${esc(p.image.alt)}" width="${width}" height="${height}"${p.image.phoneCrop ? ` style="--phone-crop: ${esc(p.image.phoneCrop)}"` : ""} loading="lazy" decoding="async">`;
+}
+
+// Pixel size of a lossy or extended WebP, for the width/height attributes.
+function webpSize(buf) {
+  const kind = buf.toString("latin1", 12, 16);
+  if (kind === "VP8 ") return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === "VP8X") return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  throw new Error(`unsupported WebP (${kind})`);
+}
+
+function projectRow(p) {
   return `<li class="project reveal${p === featured ? " is-featured" : ""}" id="project-${p.id}">
       <div class="project-lead">
-        <span class="row-index mono">${pad(i)}</span>
         <h3 class="project-name">${t(p.name)}</h3>
         <p class="project-oneliner">${t(p.oneLiner)}</p>
-      </div>
-      <div class="project-facts">
-        <p class="project-date">${t(p.date)}</p>
-        <details class="project-details">
-          <summary>Project details</summary>
-        <dl class="facts mono">
-          <div><dt>Context</dt><dd>${t(p.context)}</dd></div>
-          <div><dt>Team</dt><dd>${team}</dd></div>
-          <div><dt>Tech</dt><dd>${p.tech.map(t).join(sep)}</dd></div>
-        </dl>
-        <dl class="facts lessons">
-          <div><dt class="mono">What I built</dt><dd>${t(p.built)}</dd></div>
-          <div><dt class="mono">What broke / learned</dt><dd>${t(p.learned)}</dd></div>
+        <dl class="facts">
+          <div><dt>When</dt><dd>${t(p.date)}</dd></div>
+          <div><dt>Where</dt><dd>${t(p.context)}${p.team === p.context ? "" : `, ${t(p.team.toLowerCase())}`}</dd></div>
+          ${p.myPart ? `<div><dt>My part</dt><dd>${t(p.myPart)}</dd></div>` : ""}
+          <div><dt>Built with</dt><dd>${p.tech.map(t).join(", ")}</dd></div>
         </dl>
         ${projectLinks(p)}
+      </div>
+      <div class="project-body">
+        ${projectShot(p)}
+        <ul class="points">${p.highlights.map((x) => `<li>${t(x)}</li>`).join("")}</ul>
+        <details class="more"><summary>How I built it, and what I learned</summary>
+          <p>${t(p.built)}</p>
+          <p>${t(p.learned)}</p>
         </details>
       </div>
     </li>`;
-}
-
-function shortText(value, max = 150) {
-  const text = String(value ?? "").trim();
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[.,;:]$/, "");
-  return `${cut}…`;
 }
 
 function projectsSection() {
@@ -418,34 +416,17 @@ function projectsSection() {
   </section>`;
 }
 
-function experimentsSection() {
-  const ex = data.experiments.slice(0, 3);
-  const body = ex.length
-    ? `<ul class="lines">${ex.map((e) => `<li>${link(e.name, e.href)} — ${t(e.oneLiner)}</li>`).join("")}</ul>`
-    : `<div><p class="lead">${t(data.experimentsEmpty)}</p>
-       <p class="mono muted">Currently learning: ${data.currently.learning.map(t).join(sep)}</p></div>`;
-  return `<section id="experiments" class="section section-sm" aria-labelledby="h-experiments">
-    <div class="split reveal">
-      <header>
-        <p class="eyebrow">(${esc(zoneTag("#experiments"))})</p>
-        <h2 id="h-experiments" class="display display-sm" tabindex="-1">Experiments</h2>
-      </header>
-      ${body}
-    </div>
-  </section>`;
-}
-
 function skillsSection() {
   const sk = data.skills;
   return `<section id="skills" class="section skills" aria-labelledby="h-skills">
     <header class="sec-head reveal">
-      <p class="eyebrow">(What I work with)</p>
-      <h2 id="h-skills" class="visually-hidden" tabindex="-1">Skills, honestly</h2>
+      <p class="eyebrow">(${esc(zoneTag("#skills"))})</p>
+      <h2 id="h-skills" class="display" tabindex="-1">Skills</h2>
     </header>
     <ul class="skill-list reveal">${sk.lines
-      .map((s) => `<li tabindex="0"><span class="skill-name">${t(s.label)}</span><span class="skill-note mono">${t(s.note)}</span></li>`)
+      .map((s) => `<li><h3 class="skill-name">${t(s.label)}</h3><p class="skill-note">${s.note.split(" · ").map(t).join(", ")}</p></li>`)
       .join("")}</ul>
-    <p class="skill-foot mono reveal">Learning: ${sk.learning.map(t).join(sep)} — Curious: ${sk.curious.map(t).join(sep)}${sk.aiNote ? ` — ${t(sk.aiNote)}` : ""}</p>
+    <p class="skill-foot reveal">Learning now: ${sk.learning.map(t).join(", ")}. Curious about: ${sk.curious.map(t).join(", ")}.${sk.aiNote ? ` ${t(sk.aiNote)}` : ""}</p>
   </section>`;
 }
 
@@ -506,19 +487,9 @@ function timelineSection() {
 
 function aboutSection() {
   const a = data.about;
-  const c = data.currently;
-  const defs = [
-    ["Currently", c.term],
-    ["Recently", c.recently],
-    ["Learning", c.learning?.join(" · ")],
-    ["Building", c.building],
-  ].filter(([, v]) => v);
   return `<section id="about" class="section" aria-labelledby="h-about">
     ${secHead("about", zoneTag("#about"), "About")}
     <p class="about-lead reveal">${a.tenSeconds.map(t).join(" ")}</p>
-    <dl class="defs mono reveal" style="--cols:${defs.length}">${defs
-      .map(([k, v]) => `<div><dt>(${esc(k)})</dt><dd>${t(v)}</dd></div>`)
-      .join("")}</dl>
     <div class="split reveal">
       <h3 class="eyebrow">(Community)</h3>
       <ul class="lines">${a.community.map((x) => `<li>${t(x)}</li>`).join("")}</ul>
@@ -586,8 +557,8 @@ async function addAsset(file) {
   const ext = extname(file);
   assets.set(file, { body, path: `assets/${basename(file, ext)}.${hash}${ext}` });
 }
-const logoFiles = (await readdir(join(src, "logos"))).map((f) => `logos/${f}`);
-for (const f of ["vendor/three.module.min.js", "court3d.js", "court.js", "pickup.js", "main.js", "styles.css", "portrait.png", ...logoFiles]) {
+const imageFiles = (await Promise.all(["logos", "shots"].map(async (d) => (await readdir(join(src, d))).map((f) => `${d}/${f}`)))).flat();
+for (const f of ["vendor/three.module.min.js", "court3d.js", "court.js", "pickup.js", "main.js", "styles.css", "portrait.png", ...imageFiles]) {
   await addAsset(f);
 }
 function asset(file) {
@@ -596,7 +567,7 @@ function asset(file) {
 }
 
 // ---------- page ----------
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Xanh+Mono&amp;family=Instrument+Serif:ital@1&amp;display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Instrument+Serif:ital@1&amp;display=swap";
 const desc = esc(person.metaDescription);
 const html = `<!doctype html>
 <html lang="en">
@@ -633,10 +604,9 @@ ${affiliations()}
 ${courtSection()}
 <div class="content">
 ${workSection()}
-${schoolSection()}
 ${projectsSection()}
-${experimentsSection()}
 ${skillsSection()}
+${schoolSection()}
 ${timelineSection()}
 ${aboutSection()}
 ${faqSection()}
