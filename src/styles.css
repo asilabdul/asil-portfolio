@@ -2916,6 +2916,22 @@ kbd {
   display: none;
 }
 
+.project-picker button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font: 500 15px/1.2 var(--sans);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.project-picker button:hover {
+  border-color: var(--fg);
+}
+
 @media screen {
   html.tabs .content > .section:not(.is-open),
   html.tabs .project:not(.is-open) {
