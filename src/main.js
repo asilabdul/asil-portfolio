@@ -45,7 +45,10 @@ if (clocks.length) {
 const themeBtns = document.querySelectorAll(".theme-toggle");
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const currentTheme = () => root.dataset.theme || (darkQuery.matches ? "dark" : "light");
+const themeColors = document.querySelectorAll('meta[name="theme-color"]');
 function syncThemeBtns() {
+  // the browser bar follows the chosen theme, not only the system one
+  themeColors.forEach((m) => (m.content = currentTheme() === "dark" ? "#131312" : "#eae8e1"));
   const next = currentTheme() === "dark" ? "light" : "dark";
   themeBtns.forEach((btn) => {
     btn.setAttribute("aria-label", `Switch to ${next} theme`);
@@ -67,14 +70,13 @@ darkQuery.addEventListener("change", syncThemeBtns);
 
 // ---------- header: links and scrim invert over black chapters ----------
 const header = document.querySelector(".site-header");
-const chapters = [...document.querySelectorAll("[data-chapter]")];
 let headerQueued = false;
 function syncHeader() {
   headerQueued = false;
   if (!header) return;
   const box = header.getBoundingClientRect();
   const y = box.top + box.height / 2;
-  const over = chapters.find((el) => {
+  const over = [...document.querySelectorAll("[data-chapter]")].find((el) => {
     const r = el.getBoundingClientRect();
     return r.height > 0 && r.top <= y && r.bottom > y;
   });
@@ -89,6 +91,7 @@ const queueHeader = () => {
 };
 addEventListener("scroll", queueHeader, { passive: true });
 addEventListener("resize", queueHeader);
+document.addEventListener("court:tone", queueHeader);
 syncHeader();
 
 // ---------- scroll reveal (skipped entirely with reduced motion) ----------
@@ -210,10 +213,55 @@ function syncViewToggles(on) {
     el.textContent = on ? "Court view" : "Recruiter view";
     el.setAttribute("href", on ? "#court" : "#work");
   });
+  document.querySelector(".skip-link")?.setAttribute("href", on ? "#brief" : "#work");
 }
+
+// The list and its details. Wide screens always show one; on narrow ones they fold open under their row.
+const briefRows = [...document.querySelectorAll(".brief-row")];
+const briefWide = matchMedia("(min-width: 1100px)");
+const detailOf = (row) => document.getElementById(row.getAttribute("aria-controls"));
+function openBrief(row) {
+  briefRows.forEach((r) => {
+    r.setAttribute("aria-expanded", String(r === row));
+    detailOf(r).hidden = r !== row;
+  });
+}
+const openRow = () => briefRows.find((r) => r.getAttribute("aria-expanded") === "true");
+const keepOneOpen = () => briefWide.matches && !openRow() && openBrief(briefRows[0]);
+briefWide.addEventListener("change", keepOneOpen);
+// "#project-blazeways" and "#work-lawson" open the matching row
+function openFromHash() {
+  const row = briefRows.find((r) => location.hash.endsWith("-" + r.getAttribute("aria-controls").slice(6)));
+  if (row) openBrief(row);
+}
+briefRows.forEach((row, i) => {
+  row.addEventListener("click", () => {
+    const top = row.getBoundingClientRect().top;
+    openBrief(row === openRow() && !briefWide.matches ? null : row);
+    // closing a detail further up must not move the row that was just tapped
+    if (!briefWide.matches) scrollBy({ top: row.getBoundingClientRect().top - top, behavior: "instant" });
+  });
+  row.addEventListener("keydown", (e) => {
+    const next = { ArrowDown: briefRows[i + 1], ArrowUp: briefRows[i - 1] }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    if (briefWide.matches) openBrief(next);
+  });
+});
+// fetched ahead of the click, so a picture is there when its detail opens
+const loadBriefShots = () => document.querySelectorAll(".brief img").forEach((img) => (img.loading = "eager"));
+if (isRecruiter()) addEventListener("load", loadBriefShots, { once: true });
+addEventListener("hashchange", openFromHash);
+openFromHash();
+keepOneOpen();
 
 function setRecruiter(on) {
   root.classList.toggle("recruiter", on);
+  if (on) {
+    loadBriefShots();
+    scrollTo({ top: 0, behavior: "instant" });
+  }
   store.set("view", on ? "recruiter" : "court");
   syncViewToggles(on);
   if (!on) loadCourt();
@@ -239,10 +287,14 @@ viewSwitches.forEach((el) =>
   })
 );
 
-document.querySelectorAll("[data-recruiter-on]").forEach((el) => el.addEventListener("click", () => setRecruiter(true)));
+document.querySelectorAll("[data-recruiter-on]").forEach((el) => el.addEventListener("click", (e) => {
+    e.preventDefault();
+    setRecruiter(true);
+    document.getElementById("brief")?.focus({ preventScroll: true });
+  }));
 document.addEventListener("court:escape", () => {
   setRecruiter(true);
-  viewToggles[0]?.focus();
+  document.getElementById("brief")?.focus({ preventScroll: true });
 });
 
 // ---------- court (lazy, isolated): WebGL court → CSS-3D court → flat SVG ----------

@@ -258,9 +258,12 @@
   },
 
   "faq": [
-    { "q": "When are you available?", "a": "Summer 2027, for an internship." },
-    { "q": "Where are you based / can you relocate?", "a": "I'm in the London/Toronto area." },
-    { "q": "Strongest stack?", "a": "TypeScript/JavaScript, Java with Spring Boot, and PostgreSQL. I also used React Native at Lawson (2025–26)." },
+    { "q": "When are you available?",
+      "label": "Available", "a": "Summer 2027, for an internship." },
+    { "q": "Where are you based / can you relocate?",
+      "label": "Based in", "a": "I'm in the London/Toronto area." },
+    { "q": "Strongest stack?",
+      "label": "Strongest in", "a": "TypeScript/JavaScript, Java with Spring Boot, and PostgreSQL. I also used React Native at Lawson (2025–26)." },
     { "q": "Fastest way to reach you?", "a": "Email. There's a copy button in the footer." }
   ],
 

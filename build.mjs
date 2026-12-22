@@ -41,10 +41,15 @@ const ICONS = {
   copy: `<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>`,
   check: `<path d="M20 6 9 17l-5-5"/>`,
   ball: `<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5c3.5 3.5 3.5 10.5 0 14M19 5c-3.5 3.5-3.5 10.5 0 14"/>`,
+  sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
+  moon: `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/>`,
   list: `<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>`,
 };
 const icon = (name, cls = "") =>
   `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+const themeIcon = (cls = "") =>
+  `<button class="theme-toggle theme-icon js-only ${cls}" type="button" aria-label="Switch theme">${icon("sun", "icon-sun")}${icon("moon", "icon-moon")}</button>`;
 
 const copyBtn = () =>
   L.copyEmailButton
@@ -235,6 +240,7 @@ function header() {
       <a href="#timeline">Timeline</a>
       <a href="#about">About</a>
     </nav>
+    ${themeIcon()}
   </header>`;
 }
 
@@ -249,16 +255,21 @@ function hero() {
     <div class="hero-side">
       <p class="hero-intro">${t(person.intro)}</p>
       <div class="hero-actions">
-        <a class="btn" href="#court" data-tipoff><span class="btn-label">See the court</span><span class="btn-tile" aria-hidden="true">↓</span></a>
-        <div class="view-switch js-only" role="group" aria-label="Page view">
+        <a class="btn court-only" href="#court" data-tipoff><span class="btn-label">See the court</span><span class="btn-tile" aria-hidden="true">↓</span></a>
+        <a class="btn brief-only" href="${esc(L.resumePdf)}" target="_blank" rel="noopener"><span class="btn-label">Open my resume</span></a>
+        <div class="view-tools"><div class="view-switch js-only" role="group" aria-label="Page view">
           <button type="button" data-view="court">${icon("ball")}Court</button>
           <button type="button" data-view="recruiter">${icon("list")}Recruiter view</button>
-        </div>
+        </div>${themeIcon("brief-only")}</div>
       </div>
       <div class="hero-links">
         ${socialBtns()}
         <a class="icon-btn" href="${esc(mailto)}" aria-label="Email ${esc(L.email)}" title="${esc(L.email)}">${icon("mail")}</a>${copyBtn()}
       </div>
+      <dl class="facts brief-only">${data.faq
+        .filter((f) => f.label)
+        .map((f) => `<div><dt>${esc(f.label)}</dt><dd>${t(f.a)}</dd></div>`)
+        .join("")}</dl>
     </div>
     <p class="eyebrow hero-eyebrow">(${t(person.eyebrow)})</p>
   </section>`;
@@ -291,7 +302,7 @@ function courtData() {
 }
 
 function courtSection() {
-  return `<section id="court" class="court-band ink" data-chapter="dark" aria-labelledby="h-court">
+  return `<section id="court" class="court-band" aria-labelledby="h-court">
     ${courtData()}
     <header class="sec-head reveal">
       <p class="eyebrow">(Explore)</p>
@@ -512,6 +523,64 @@ function faqSection() {
   </section>`;
 }
 
+// ---------- recruiter view ----------
+// One flat grid: a list of rows, each followed by its detail. On wide screens every detail sits in the second
+// column and one is always open; on phones it opens under its row. main.js does the opening.
+function briefSection() {
+  const when = (range) => range.split(" · ")[0];
+  const facts = (rows) => `<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  const points = (list) => `<ul class="points">${list.map((x) => `<li>${t(x)}</li>`).join("")}</ul>`;
+  const ordered = [featured, ...data.projects.filter((p) => p !== featured)];
+  const s = data.school[0];
+  const groups = [
+    ["Work", data.work.map((w) => ({
+      id: w.id,
+      name: w.org,
+      sub: t(w.role.split(" (")[0]),
+      date: when(w.range),
+      body: `<p class="muted">${t(w.role)}, ${t(w.range.split(" · ").slice(1).join(", "))}</p><p class="brief-lede">${t(w.summary)}</p>${points(w.points)}${w.note ? `<p class="muted">${t(w.note)}</p>` : ""}`,
+    }))],
+    ["Projects", ordered.map((p) => ({
+      id: p.id,
+      name: p.name,
+      sub: p.tech.slice(0, 3).map(t).join(", "),
+      date: p.date,
+      body: `${projectShot(p)}<p class="brief-lede">${t(p.oneLiner)}</p>${points(p.highlights)}${facts([
+        ...(p.myPart ? [["My part", t(p.myPart)]] : []),
+        ["Built with", p.tech.map(t).join(", ")],
+      ])}${projectLinks(p)}`,
+    }))],
+    ["School and community", [
+      {
+        id: s.id,
+        name: s.org,
+        sub: t(s.role.split(",")[0]),
+        date: when(s.range),
+        body: `${s.showGpa === true ? `<p class="brief-lede">${t(s.gpa)}</p>` : ""}<p>${t(s.role)}</p>
+          <h4>Courses, ${t(s.thisTerm.label)}</h4><ul class="points">${s.thisTerm.courses.map((c) => `<li>${t(c.name)}</li>`).join("")}</ul>`,
+      },
+      {
+        id: "community",
+        name: "Clubs and volunteering",
+        sub: data.affiliations.filter((a) => data.about.community.some((c) => c.startsWith(a.name))).map((a) => esc(a.name)).join(", "),
+        date: "",
+        body: points(data.about.community),
+      },
+    ]],
+  ];
+  const cells = groups.flatMap(([title, items]) => [
+    `<h3 class="brief-group">${title}</h3>`,
+    ...items.flatMap((i) => [
+      `<button class="brief-row" type="button" aria-expanded="false" aria-controls="brief-${i.id}"><span class="brief-name">${t(i.name)}</span><span class="brief-sub">${i.sub}</span><span class="brief-date">${t(i.date)}</span></button>`,
+      `<article class="brief-detail" id="brief-${i.id}" hidden><h4 class="brief-title">${t(i.name)}</h4>${i.body}</article>`,
+    ]),
+  ]);
+  const skills = `<div class="brief-skills"><h3 class="brief-group">Skills</h3><dl>${data.skills.lines
+    .map((l) => `<div><dt>${t(l.label)}</dt><dd>${l.note.split(" · ").map(t).join(", ")}</dd></div>`)
+    .join("")}</dl></div>`;
+  return `<section id="brief" class="brief" tabindex="-1" aria-label="Overview" style="--cells:${cells.length}">${cells.join("")}${skills}</section>`;
+}
+
 function footer() {
   const nav = [
     ["Work", "#work"],
@@ -611,6 +680,7 @@ ${timelineSection()}
 ${aboutSection()}
 ${faqSection()}
 </div>
+${briefSection()}
 </main>
 ${footer()}
 </body>

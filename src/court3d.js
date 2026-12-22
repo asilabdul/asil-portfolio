@@ -190,9 +190,21 @@ function build(band, D, renderer, fontsReady) {
 
   // evening haze: the fog and sky start near night at the top of the dive and warm up as the lights come on
   const HAZE = new THREE.Color(0xd97350);
-  // The dive opens in the dark, on the page's own background colour (--page-bg, dark theme), and dusk fades in from there.
-  const NIGHT = new THREE.Color(0x131312);
+  // The dive opens on the page's own background colour (--page-bg of the current theme), and dusk fades in from there.
+  const OPENING = { dark: new THREE.Color(0x131312), light: new THREE.Color(0xeae8e1) };
   const duskUniform = { value: 0 };
+  const groundUniform = { value: 1 }; // 0 = the ground is still blank page, 1 = drawn (light theme only)
+  const openingUniform = { value: new THREE.Vector3() }; // the same colour as sRGB, for the unlit sky
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  let theme;
+  const syncTheme = () => {
+    theme = document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light");
+    const c = OPENING[theme].getHex();
+    openingUniform.value.set((c >> 16) & 255, (c >> 8) & 255, c & 255).divideScalar(255);
+  };
+  syncTheme();
+  darkQuery.addEventListener("change", syncTheme);
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   const scene = new THREE.Scene();
   scene.background = HAZE.clone();
   scene.fog = new THREE.Fog(HAZE, 90, 700);
@@ -490,6 +502,13 @@ function build(band, D, renderer, fontsReady) {
     new THREE.MeshStandardMaterial({ color: 0x4a3340, roughness: 0.95 })
   );
   ground.position.y = -0.03;
+  ground.material.onBeforeCompile = (sh) => {
+    sh.uniforms.uDrawn = groundUniform;
+    sh.uniforms.uOpening = openingUniform;
+    sh.fragmentShader =
+      "uniform float uDrawn;\nuniform vec3 uOpening;\n" +
+      sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.rgb = mix(uOpening, gl_FragColor.rgb, uDrawn);");
+  };
   // Opaque things draw nearest-first (small objects and fans, then seats and floor, steps, ground), so pixels
   // that end up covered are rejected by depth before they run the lighting shader.
   floor.renderOrder = 1;
@@ -620,9 +639,10 @@ function build(band, D, renderer, fontsReady) {
       const m = new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, ...opts });
       m.onBeforeCompile = (sh) => {
         sh.uniforms.uDusk = duskUniform;
+        sh.uniforms.uOpening = openingUniform;
         sh.fragmentShader =
-          "uniform float uDusk;\n" +
-          sh.fragmentShader.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\ngl_FragColor.rgb = mix(vec3(19.0, 19.0, 18.0) / 255.0, gl_FragColor.rgb, uDusk);");
+          "uniform float uDusk;\nuniform vec3 uOpening;\n" +
+          sh.fragmentShader.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\ngl_FragColor.rgb = mix(uOpening, gl_FragColor.rgb, uDusk);");
       };
       skyParts.push({ mat: m, base: m.color.clone() });
       return m;
@@ -1383,6 +1403,7 @@ function build(band, D, renderer, fontsReady) {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const track = el("div", "c3-track");
+  track.dataset.chapter = "";
   const sticky = el("div", "c3-sticky");
   const canvas = renderer.domElement;
   canvas.className = "c3-canvas";
@@ -2300,6 +2321,18 @@ function build(band, D, renderer, fontsReady) {
     shadowDirty = true;
   }
 
+  // the header and the vignette follow the sky: page colours at the top of the dive, dark once dusk is in
+  let toneDusk = -1;
+  function setTone(dusk) {
+    if (dusk === toneDusk) return;
+    if (dusk > 0.5 !== toneDusk > 0.5 || toneDusk < 0) {
+      track.classList.toggle("is-dusk", dusk > 0.5);
+      document.dispatchEvent(new Event("court:tone"));
+    }
+    toneDusk = dusk;
+    track.style.setProperty("--dusk", dusk.toFixed(3));
+  }
+
   function update(dt) {
     time += dt;
     const p = progress();
@@ -2329,20 +2362,23 @@ function build(band, D, renderer, fontsReady) {
     }
     const dusk = smooth(0.03, 0.42, e);
     duskUniform.value = dusk;
-    key.intensity = 0.55 * dusk + 0.7 * lit;
+    const day = theme === "light" ? 1 - dusk : 0; // on the light page the arena starts in daylight instead
+    key.intensity = 0.55 * dusk + 0.7 * lit + 0.9 * day;
     for (const f of fills) f.intensity = 0.4 * lit;
-    standLight.intensity = 0.8 * dusk + 0.7 * lit;
-    hemi.intensity = lerp(0.12, 1.1, dusk) + 0.4 * lit;
+    standLight.intensity = 0.8 * dusk + 0.7 * lit + 1.2 * day;
+    hemi.intensity = lerp(0.12, 1.1, dusk) + 0.4 * lit + 2 * day;
     const glow = 0.4 + 0.6 * lit;
     for (const p of skyParts) p.mat.color.copy(p.base).multiplyScalar(glow);
     scene.fog.color.copy(HAZE).multiplyScalar(glow * glow);
-    scene.fog.color.lerp(NIGHT, 1 - dusk);
+    scene.fog.color.lerp(OPENING[theme], 1 - dusk);
     scene.background.copy(scene.fog.color);
-    ballSpot.intensity = 7 * (1 - 0.9 * lit);
-    scene.environmentIntensity = lerp(0.06, 0.35, dusk) + 0.65 * lit;
-    for (const d of dimmable) d.mat.color.copy(d.base).multiplyScalar(lerp(0.14, 0.45, dusk) + 0.55 * lit);
-    scene.fog.near = lerp(260, 90, e);
-    scene.fog.far = lerp(1100, 700, e);
+    groundUniform.value = 1 - day;
+    ballSpot.intensity = 7 * (1 - 0.9 * lit) * (1 - day);
+    scene.environmentIntensity = lerp(0.06, 0.35, dusk) + 0.65 * lit + 0.8 * day;
+    for (const d of dimmable) d.mat.color.copy(d.base).multiplyScalar(lerp(0.14, 0.45, dusk) + 0.55 * lit + 0.8 * day);
+    scene.fog.near = lerp(lerp(260, 90, e), 120, day);
+    scene.fog.far = lerp(lerp(1100, 700, e), 520, day);
+    setTone(dusk);
     reflUniform.value = 0.3 * lit;
     dust.material.opacity = 0.25 * lit;
     dust.visible = lit > 0;
@@ -2653,7 +2689,11 @@ function build(band, D, renderer, fontsReady) {
   band.querySelector(".court-stage").after(track);
   if (wasAbove) scrollBy({ top: band.offsetHeight - oldH, behavior: "instant" });
 
-  new ResizeObserver(resize).observe(sticky);
+  // resizing clears the canvas after this frame has been drawn, so draw it again at once
+  new ResizeObserver(() => {
+    resize();
+    if (ready && running) render();
+  }).observe(sticky);
   resize();
   new IntersectionObserver((entries) => (entries.some((x) => x.isIntersecting) ? start() : stop())).observe(track);
   Promise.race([warmUp(), wait(4000)])
