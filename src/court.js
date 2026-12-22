@@ -224,6 +224,7 @@ function setup(stage) {
     const el = document.querySelector(target);
     if (!el) return;
     history.pushState(null, "", target);
+    document.dispatchEvent(new CustomEvent("section:open", { detail: el }));
     const details = el.matches("li") ? el.querySelector("details") : null;
     if (details) details.open = true;
     el.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
@@ -303,13 +304,6 @@ function setup(stage) {
     e.preventDefault();
     go(z);
   });
-
-  for (const a of legend) {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      go({ id: a.dataset.zoneLegend, shot: null, link: mainZone(a.dataset.zoneLegend) });
-    });
-  }
 
   band.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

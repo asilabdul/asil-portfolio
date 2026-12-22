@@ -554,14 +554,9 @@ function toGrey(px) {
   }
 }
 
-// the colour behind the canvas, used to fill the channels an RGB split pulls in from empty pixels
-function pageBg(el) {
-  for (let node = el; node; node = node.parentElement) {
-    const v = getComputedStyle(node).backgroundColor.match(/[\d.]+/g);
-    if (v && (v.length < 4 || Number(v[3]) > 0)) return (0xff000000 | (+v[2] << 16) | (+v[1] << 8) | +v[0]) >>> 0;
-  }
-  return 0xffe1e8ea;
-}
+// fills the channels an RGB split pulls in from empty pixels: the dark end of the ramp, which styles.css
+// turns into the page colour in the light theme
+const EMPTY = 0xff0b0b0b;
 
 // ---------- mount ----------
 // target is the element that receives the pointer (the canvas itself can sit under other content)
@@ -578,7 +573,6 @@ export function initPickup(canvas, { still = false, target = canvas } = {}) {
   const out = new Uint32Array(image.data.buffer);
   const buf = new Uint32Array(W * H);
   const fx = { x: 0, y: 0, power: 0, radius: 50, lastT: 0 };
-  let bg = pageBg(canvas);
 
   // larger than the type so it reads as a backdrop; snap to whole device pixels per art pixel when that still fills
   function size() {
@@ -607,7 +601,7 @@ export function initPickup(canvas, { still = false, target = canvas } = {}) {
     const holder = ball.holder && states.find(([name]) => name === ball.holder)[1];
     order.push({ depth: holder ? holder.x + holder.y + 0.01 : bz > 20 ? Infinity : bx + by, draw: () => drawBall(buf, ball.pos) });
     order.sort((a, b) => a.depth - b.depth).forEach((o) => o.draw());
-    disrupt(buf, out, fx, t, bg);
+    disrupt(buf, out, fx, t, EMPTY);
     toGrey(out);
     ctx.putImageData(image, 0, 0);
   }
@@ -617,7 +611,6 @@ export function initPickup(canvas, { still = false, target = canvas } = {}) {
     return { canvas };
   }
 
-  target.addEventListener("pointerenter", () => (bg = pageBg(canvas)));
   target.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * W;

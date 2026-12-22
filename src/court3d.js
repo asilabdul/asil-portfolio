@@ -2036,6 +2036,7 @@ function build(band, D, renderer, fontsReady) {
     const node = document.querySelector(target);
     if (!node) return;
     history.pushState(null, "", target);
+    document.dispatchEvent(new CustomEvent("section:open", { detail: node }));
     const details = node.matches("li") ? node.querySelector("details") : null;
     if (details) details.open = true;
     node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -2676,8 +2677,10 @@ function build(band, D, renderer, fontsReady) {
 
   // ---------- mount (last, so a failure above leaves the CSS court untouched) ----------
   const head = band.querySelector(".sec-head");
-  const oldH = band.offsetHeight;
-  const wasAbove = band.getBoundingClientRect().bottom < 0;
+  // someone already reading below the court keeps their place when it grows to full height
+  const strip = band.querySelector(".zone-legend");
+  const stripTop = strip.getBoundingClientRect().top;
+  const wasAbove = stripTop < innerHeight * 0.3;
   band.classList.add("is-webgl");
   if (reduce) band.classList.add("is-calm");
   if (head) {
@@ -2687,7 +2690,7 @@ function build(band, D, renderer, fontsReady) {
   sticky.append(canvas, el("div", "c3-vignette"), tagsEl, intro, cue, cross, meterEl, toast, card, hud);
   track.append(sticky);
   band.querySelector(".court-stage").after(track);
-  if (wasAbove) scrollBy({ top: band.offsetHeight - oldH, behavior: "instant" });
+  if (wasAbove) scrollBy({ top: strip.getBoundingClientRect().top - stripTop, behavior: "instant" });
 
   // resizing clears the canvas after this frame has been drawn, so draw it again at once
   new ResizeObserver(() => {

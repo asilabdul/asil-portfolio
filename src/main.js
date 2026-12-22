@@ -240,6 +240,8 @@ briefRows.forEach((row, i) => {
     openBrief(row === openRow() && !briefWide.matches ? null : row);
     // closing a detail further up must not move the row that was just tapped
     if (!briefWide.matches) scrollBy({ top: row.getBoundingClientRect().top - top, behavior: "instant" });
+    // beside the list, the detail starts at the top
+    else if (detailOf(row).getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: reduceMotion.matches ? "instant" : "smooth" });
   });
   row.addEventListener("keydown", (e) => {
     const next = { ArrowDown: briefRows[i + 1], ArrowUp: briefRows[i - 1] }[e.key];
@@ -296,6 +298,72 @@ document.addEventListener("court:escape", () => {
   setRecruiter(true);
   document.getElementById("brief")?.focus({ preventScroll: true });
 });
+
+// ---------- court view: the strip under the court is the menu, and one section shows at a time ----------
+const sections = [...document.querySelectorAll(".content > .section")];
+const zoneLinks = [...document.querySelectorAll("[data-zone-legend]")];
+const projectBtns = [...document.querySelectorAll(".project-picker button")];
+
+function openProject(id) {
+  projectBtns.forEach((b) => {
+    const on = b.getAttribute("aria-controls") === id;
+    b.setAttribute("aria-pressed", String(on));
+    document.getElementById(b.getAttribute("aria-controls")).classList.toggle("is-open", on);
+  });
+}
+
+// Shows the section that holds el. False when el is not in one, such as the footer.
+function openSection(el) {
+  const section = el?.closest?.(".content > .section");
+  if (!section) return false;
+  const id = section.id === "faq" ? "about" : section.id; // the quick answers share the About tab
+  sections.forEach((s) => s.classList.toggle("is-open", s.id === id || (s.id === "faq" && id === "about")));
+  zoneLinks.forEach((a) => {
+    if (a.getAttribute("href") !== `#${id}`) return a.removeAttribute("aria-current");
+    a.setAttribute("aria-current", "true");
+    // on phones the strip scrolls sideways: keep the current name in view
+    const strip = a.closest(".zone-legend");
+    const box = a.getBoundingClientRect();
+    strip.scrollBy({ left: box.left - (strip.clientWidth - box.width) / 2, behavior: "instant" });
+  });
+  const project = el.closest(".project");
+  if (project) openProject(project.id);
+  return true;
+}
+const hashTarget = (hash) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
+
+if (sections.length && zoneLinks.length) {
+  root.classList.add("tabs");
+  // with only one section showing there is room for the job details, and the courses, so wide screens start with them open
+  if (matchMedia("(min-width: 1001px)").matches) document.querySelectorAll("#work .more, #school .more").forEach((d) => (d.open = true));
+  openProject(projectBtns[0]?.getAttribute("aria-controls"));
+  openSection(sections[0]);
+  // links anywhere on the page: open the section first, so the browser has something to scroll to
+  document.addEventListener(
+    "click",
+    (e) => {
+      const a = e.target.closest?.('a[href^="#"]');
+      if (a) openSection(hashTarget(a.getAttribute("href")));
+    },
+    true
+  );
+  document.addEventListener("section:open", (e) => openSection(e.detail));
+  addEventListener("hashchange", () => openSection(hashTarget(location.hash)));
+  const linked = hashTarget(location.hash);
+  if (openSection(linked) && !isRecruiter()) linked.scrollIntoView({ behavior: "instant" });
+
+  // the menu sits right above the section, so picking from it changes the section without moving the page
+  zoneLinks.forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (!a.hasAttribute("aria-current")) return; // Contact goes to the footer
+      const strip = a.closest(".zone-legend");
+      if (strip.getBoundingClientRect().bottom > innerHeight * 0.6) return;
+      e.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+    })
+  );
+  projectBtns.forEach((b) => b.addEventListener("click", () => openProject(b.getAttribute("aria-controls"))));
+}
 
 // ---------- court (lazy, isolated): WebGL court → CSS-3D court → flat SVG ----------
 let courtPromise;
@@ -492,6 +560,7 @@ if (tl) {
 
   function update() {
     queued = false;
+    if (!tl.offsetHeight) return; // its section is not open
     const { top, run } = geometry();
     const p = clamp01((scrollY - top) / run);
     tl.style.setProperty("--fill", n > 1 ? clamp01((p * n - 0.5) / (n - 1)).toFixed(4) : "1");
@@ -517,8 +586,10 @@ if (tl) {
   );
 
   tl.classList.add("is-live");
+  show(0);
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
+  new ResizeObserver(queue).observe(tl); // it has no size until its section is opened
   update();
 }
 

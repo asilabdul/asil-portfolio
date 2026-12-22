@@ -40,6 +40,9 @@
   --logo-pad: 0;
   --logo-blend: multiply;
   --sun: 0;
+  --footer-bg: var(--page-bg);
+  --court-art: invert(1);
+  --court-blend: multiply;
 
   --sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--sans);
@@ -86,6 +89,9 @@
     --logo-pad: 10px;
     --logo-blend: normal;
     --sun: 1;
+    --footer-bg: #000;
+    --court-art: none;
+    --court-blend: normal;
     color-scheme: dark;
   }
 }
@@ -117,6 +123,9 @@
   --logo-pad: 10px;
   --logo-blend: normal;
   --sun: 1;
+  --footer-bg: #000;
+  --court-art: none;
+  --court-blend: normal;
   color-scheme: dark;
 }
 
@@ -1123,7 +1132,7 @@ html:not(.js) .js-only {
 
 @media screen {
   :root:not(.recruiter) .tl.is-live {
-    --step: 24vh;
+    --step: 14vh; /* about one notch of a mouse wheel per entry */
     height: calc(100vh - var(--header-h) + (var(--n) - 1) * var(--step));
   }
 
@@ -1629,13 +1638,22 @@ html:not(.js) .js-only {
   }
 }
 
-/* ---------- footer (black, CTA + contact + footer in one block) ---------- */
+/* ---------- footer (CTA + contact + footer in one block; black in the dark theme only) ---------- */
 .site-footer {
+  --bg: var(--footer-bg);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: var(--pad-y) var(--gutter) calc(20px + var(--safe-bottom));
   touch-action: pan-y;
+}
+
+/* above the pixel court */
+.site-footer > .eyebrow {
+  position: relative;
+  z-index: 1;
 }
 
 /* grey-white pixel court sits behind the CTA; pickup.js draws it */
@@ -1655,6 +1673,9 @@ html:not(.js) .js-only {
   translate: -18% -50%;
   opacity: 0.5;
   image-rendering: pixelated;
+  /* drawn light on black; the light theme prints the negative onto the page */
+  filter: var(--court-art);
+  mix-blend-mode: var(--court-blend);
   pointer-events: none;
 }
 
@@ -1670,7 +1691,7 @@ html.recruiter .footer-court {
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.9;
-  text-shadow: 0 0 22px #0b0b0b, 0 0 48px #0b0b0b;
+  text-shadow: 0 0 22px var(--bg), 0 0 48px var(--bg);
 }
 
 .footer-cta a {
@@ -1686,6 +1707,7 @@ html.recruiter .footer-court {
 .cta-ch,
 .cta-arrow {
   display: inline-block;
+  text-shadow: none; /* each letter's halo would wash out the one before it */
 }
 
 .cta-arrow {
@@ -2107,22 +2129,43 @@ html.motion .reveal.is-in {
 .zone-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 12px clamp(18px, 2.8vw, 44px);
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
 }
 
 .zone-legend a {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding-bottom: 14px;
   color: var(--muted);
   text-decoration: none;
+  white-space: nowrap;
   transition: color 150ms;
 }
 
-.zone-legend a:hover,
-.zone-legend a.is-active {
+.zone-section {
+  font: 800 clamp(22px, 2.5vw, 36px)/1 var(--display);
+  letter-spacing: -0.04em;
+}
+
+.zone-spot {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.zone-legend a:is(:hover, .is-active, [aria-current]) {
   color: var(--fg);
+}
+
+.zone-legend a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
 }
 
 .zone-legend a.is-active kbd {
@@ -2353,7 +2396,8 @@ kbd {
 
 .court-band.is-webgl .zone-legend {
   margin: 0;
-  padding: 16px var(--gutter) clamp(24px, 3vw, 40px);
+  padding: 24px var(--gutter) 0;
+  border-bottom: 1px solid var(--line);
 }
 
 /* the band is page-coloured; over the dusk part of the dive the header turns dark */
@@ -2362,7 +2406,7 @@ kbd {
 }
 
 .c3-track {
-  --c3-run: 140vh;
+  --c3-run: 100vh;
   position: relative;
   height: calc(100vh + var(--c3-run));
 }
@@ -2373,7 +2417,7 @@ kbd {
 
 @supports (height: 100svh) {
   .c3-track {
-    --c3-run: 140svh;
+    --c3-run: 100svh;
     height: calc(100svh + var(--c3-run));
   }
 
@@ -2867,6 +2911,155 @@ kbd {
   }
 }
 
+/* ---------- court view: one section at a time, under the strip (main.js adds .tabs) ---------- */
+.project-picker {
+  display: none;
+}
+
+@media screen {
+  html.tabs .content > .section:not(.is-open),
+  html.tabs .project:not(.is-open) {
+    display: none;
+  }
+
+  html.tabs .content {
+    min-height: calc(100svh - var(--header-h) - 96px);
+  }
+
+  /* the strip already names the section */
+  html.tabs .content .sec-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  html.tabs .content > .section {
+    padding-block: clamp(20px, 2.2vw, 32px) var(--pad-y);
+    border-top: 0;
+    scroll-margin-top: 96px;
+  }
+
+  html.tabs.motion .content .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  html.tabs .content > .section > :is(.rows, .projects, .skill-list) {
+    border-block: 0;
+  }
+
+  html.tabs .content .row:first-child,
+  html.tabs .project {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  html.tabs .content .row {
+    scroll-margin-top: 130px;
+  }
+
+  html.tabs .project {
+    scroll-margin-top: 250px;
+  }
+
+  html.tabs .project.is-featured .project-name {
+    font-size: clamp(32px, 3.9vw, 58px);
+  }
+
+  html.tabs .project-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: clamp(20px, 2.4vw, 32px);
+  }
+
+  .project-picker button[aria-pressed="true"] {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+
+@media screen and (min-width: 1001px) {
+  /* the two jobs side by side: name, role, logo, then the details across */
+  html.tabs #work .rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(32px, 4vw, 64px);
+  }
+
+  html.tabs #work .row {
+    grid-template-columns: minmax(0, 1fr) 80px;
+    align-content: start;
+    padding-block: 0;
+    border: 0;
+  }
+
+  html.tabs #work .row-main {
+    display: contents;
+  }
+
+  html.tabs #work .row > .row-meta {
+    grid-area: 2 / 1;
+    margin-top: 4px;
+  }
+
+  html.tabs #work .row > .row-logo {
+    grid-area: 1 / 2 / span 2;
+    width: 80px;
+    height: 80px;
+  }
+
+  html.tabs #work :is(.row-scope, .more) {
+    grid-column: 1 / -1;
+  }
+
+  html.tabs:not(.recruiter) .content:has(> #about.is-open) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  html.tabs #faq .split-faq {
+    display: block;
+  }
+
+  html.tabs #faq header {
+    margin-bottom: 16px;
+  }
+
+  html.tabs .about-lead {
+    max-width: 52ch;
+    font-size: clamp(18px, 1.5vw, 22px);
+    line-height: 1.35;
+  }
+
+  html.tabs #about .split {
+    display: block;
+  }
+
+  html.tabs #about .split .eyebrow {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  html.tabs .project-picker {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .project-picker button {
+    flex: none;
+  }
+}
+
 /* ---------- recruiter view: a list of everything, with the picked item open beside it ---------- */
 .brief,
 .brief-only {
@@ -3097,8 +3290,6 @@ kbd {
   .brief-detail {
     grid-column: 2;
     grid-row: 1 / -2;
-    position: sticky;
-    top: clamp(24px, 4vh, 40px);
   }
 
   .brief-skills {
@@ -3258,13 +3449,14 @@ kbd {
     margin-inline: calc(var(--gutter) - 6px);
   }
 
+  /* one row that scrolls sideways */
   .zone-legend {
-    gap: 0 14px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .zone-legend a {
-    display: inline-flex;
-    align-items: center;
     min-height: 44px;
   }
 
@@ -3324,6 +3516,7 @@ kbd {
   .copy-email,
   .theme-toggle,
   .brief,
+  .project-picker,
   [data-view-toggle] {
     display: none !important;
   }

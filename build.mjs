@@ -315,8 +315,8 @@ function courtSection() {
         ${courtExtras()}
       </div>
     </div>
-    <ol class="zone-legend mono" aria-label="Court zones">${data.court.zones
-      .map((z) => `<li><a href="${z.target}" data-zone-legend="${z.id}"><kbd>${esc(z.key)}</kbd> ${esc(z.label)}: ${esc(z.section)}</a></li>`)
+    <ol class="zone-legend" aria-label="Sections, by court zone">${data.court.zones
+      .map((z) => `<li><a href="${z.target}" data-zone-legend="${z.id}"><span class="zone-section">${esc(z.target === "#contact" ? "Contact" : z.section[0].toUpperCase() + z.section.slice(1))}</span><span class="zone-spot"><kbd>${esc(z.key)}</kbd>${esc(z.label)}</span></a></li>`)
       .join("")}</ol>
   </section>`;
 }
@@ -422,6 +422,9 @@ function projectsSection() {
     : "";
   return `<section id="projects" class="section" aria-labelledby="h-projects">
     ${secHead("projects", zoneTag("#projects"), "Projects")}
+    <div class="project-picker js-only" role="group" aria-label="Projects">${ordered
+      .map((p) => `<button type="button" aria-controls="project-${p.id}" aria-pressed="false">${t(p.name)}</button>`)
+      .join("")}</div>
     <ol class="projects">${ordered.map(projectRow).join("")}</ol>
     ${moreHtml}
   </section>`;
@@ -588,7 +591,7 @@ function footer() {
     ["Timeline", "#timeline"],
     ["About", "#about"],
   ];
-  return `<footer id="contact" class="site-footer ink" data-chapter="dark" aria-labelledby="h-contact">
+  return `<footer id="contact" class="site-footer" aria-labelledby="h-contact">
     <p class="eyebrow">(${t(person.lookingFor)})</p>
     <div class="footer-cta-wrap">
       <canvas class="footer-court js-only" width="362" height="240" aria-hidden="true"></canvas>
