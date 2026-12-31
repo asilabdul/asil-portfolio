@@ -20,6 +20,8 @@ const types = {
   ".otf": "font/otf",
   ".ttf": "font/ttf",
   ".mp3": "audio/mpeg",
+  ".mp4": "video/mp4",
+  ".webp": "image/webp",
 };
 
 createServer(async (req, res) => {
@@ -29,7 +31,14 @@ createServer(async (req, res) => {
   try {
     let body = await readFile(file);
     const headers = { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" };
-    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && !/^\.(pdf|woff2?|mp3)$/.test(extname(file))) {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? ""); // browsers need this to jump around in a video
+    if (range) {
+      const start = Number(range[1]);
+      const end = Math.min(range[2] ? Number(range[2]) : Infinity, body.length - 1);
+      res.writeHead(206, { ...headers, "content-range": `bytes ${start}-${end}/${body.length}`, "accept-ranges": "bytes" });
+      return res.end(body.subarray(start, end + 1));
+    }
+    if (/gzip/.test(req.headers["accept-encoding"] ?? "") && !/^\.(pdf|woff2?|mp3|mp4|webp)$/.test(extname(file))) {
       body = gzipSync(body);
       headers["content-encoding"] = "gzip";
     }

@@ -374,10 +374,44 @@ function projectLinks(p) {
   return out.length ? `<p class="project-links mono">${out.join(sep)}</p>` : "";
 }
 
-function projectShot(p) {
-  if (!p.image) return "";
-  const { width, height } = webpSize(assets.get(p.image.file).body);
-  return `<img class="project-shot" src="${asset(p.image.file)}" alt="${esc(p.image.alt)}" width="${width}" height="${height}"${p.image.phoneCrop ? ` style="--phone-crop: ${esc(p.image.phoneCrop)}"` : ""} loading="lazy" decoding="async">`;
+const lineIcon = (d, cls = "") => `<svg${cls && ` class="${cls}"`} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+// The demo: a silent screen recording on a tinted stage. The picture cards are its chapters, starting at `marks`.
+// Until main.js loads the video, and without it, the stage shows the first picture.
+function demoStage(p) {
+  if (!p.pictures) return "";
+  const { shape, demo, items } = p.pictures;
+  const small = (i) => `shots/${i.file}-card.webp`;
+  const still = webpSize(assets.get(`shots/${items[0].file}.webp`).body);
+  const side = (i, cls) => `<img class="demo-side ${cls}" src="${asset(small(i))}" alt="" loading="lazy" decoding="async">`;
+  return `<div class="demo is-${shape}" style="--tint: ${esc(demo.tint)}" data-video="${asset(`demos/${demo.file}.mp4`)}" data-marks="${demo.marks.join(" ")}">
+        ${shape === "tall" ? side(items.at(-1), "is-prev") + side(items[1], "is-next") : ""}
+        <div class="demo-screen"><img src="${asset(`shots/${items[0].file}.webp`)}" alt="${esc(items[0].alt)}" width="${still.width}" height="${still.height}" loading="lazy" decoding="async"><video muted loop playsinline preload="none" tabindex="-1" aria-label="Demo of ${esc(p.name)}, no sound"></video></div>
+        <div class="demo-tools js-only"><button class="demo-play" type="button" aria-label="Play demo">${lineIcon("M8 5v14l11-7z", "icon-play")}${lineIcon("M9 5v14M15 5v14", "icon-pause")}</button><button class="demo-open" type="button" aria-label="Open pictures full size">${lineIcon("M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7")}</button></div>
+      </div>`;
+}
+
+// A row of picture cards. Each card links to the full-size picture; with main.js it plays that part of the demo.
+function pictureCards(p) {
+  if (!p.pictures) return "";
+  const { shape, note, items } = p.pictures;
+  const cards = items.map((i) => {
+    const full = webpSize(assets.get(`shots/${i.file}.webp`).body);
+    const small = webpSize(assets.get(`shots/${i.file}-card.webp`).body);
+    return `<li><a class="pic" href="${asset(`shots/${i.file}.webp`)}" data-size="${full.width} ${full.height}">
+          <img src="${asset(`shots/${i.file}-card.webp`)}" alt="${esc(i.alt)}" width="${small.width}" height="${small.height}" loading="lazy" decoding="async">
+          <span class="pic-bar" aria-hidden="true"></span><span class="pic-name">${t(i.name)}</span><span class="pic-text">${t(i.text)}</span></a></li>`;
+  });
+  return `<div class="pics is-${shape}"><ul style="--n: ${items.length}">${cards.join("")}</ul>${note ? `<p class="pics-note">${t(note)}</p>` : ""}</div>`;
+}
+
+function pictureViewer() {
+  return `<dialog class="viewer" aria-label="Project pictures">
+    <button class="viewer-btn viewer-close" type="button" aria-label="Close">${lineIcon("M6 6l12 12M18 6L6 18")}</button>
+    <button class="viewer-btn viewer-prev" type="button" aria-label="Previous picture">${lineIcon("M15 5l-7 7 7 7")}</button>
+    <figure><img alt=""><figcaption aria-live="polite"><strong></strong><span></span><span class="viewer-count"></span></figcaption></figure>
+    <button class="viewer-btn viewer-next" type="button" aria-label="Next picture">${lineIcon("M9 5l7 7-7 7")}</button>
+  </dialog>`;
 }
 
 // Pixel size of a lossy or extended WebP, for the width/height attributes.
@@ -389,10 +423,16 @@ function webpSize(buf) {
 }
 
 function projectRow(p) {
-  return `<li class="project reveal${p === featured ? " is-featured" : ""}" id="project-${p.id}">
+  const points = `<ul class="points">${p.highlights.map((x) => `<li>${t(x)}</li>`).join("")}</ul>`;
+  return `<li class="project reveal${p === featured ? " is-featured" : ""}${p.pictures ? " has-demo" : ""}" id="project-${p.id}">
       <div class="project-lead">
         <h3 class="project-name">${t(p.name)}</h3>
         <p class="project-oneliner">${t(p.oneLiner)}</p>
+      ${p.pictures ? `</div>
+      ${demoStage(p)}
+      ${pictureCards(p)}
+      <div class="project-rest">
+        ${points}` : ""}
         <dl class="facts">
           <div><dt>When</dt><dd>${t(p.date)}</dd></div>
           <div><dt>Where</dt><dd>${t(p.context)}${p.team === p.context ? "" : `, ${t(p.team.toLowerCase())}`}</dd></div>
@@ -400,10 +440,9 @@ function projectRow(p) {
           <div><dt>Built with</dt><dd>${p.tech.map(t).join(", ")}</dd></div>
         </dl>
         ${projectLinks(p)}
-      </div>
+      ${p.pictures ? "" : `</div>
       <div class="project-body">
-        ${projectShot(p)}
-        <ul class="points">${p.highlights.map((x) => `<li>${t(x)}</li>`).join("")}</ul>
+        ${points}`}
         <details class="more"><summary>How I built it, and what I learned</summary>
           <p>${t(p.built)}</p>
           <p>${t(p.learned)}</p>
@@ -548,7 +587,7 @@ function briefSection() {
       name: p.name,
       sub: p.tech.slice(0, 3).map(t).join(", "),
       date: p.date,
-      body: `${projectShot(p)}<p class="brief-lede">${t(p.oneLiner)}</p>${points(p.highlights)}${facts([
+      body: `<p class="brief-lede">${t(p.oneLiner)}</p>${demoStage(p)}${pictureCards(p)}${points(p.highlights)}${facts([
         ...(p.myPart ? [["My part", t(p.myPart)]] : []),
         ["Built with", p.tech.map(t).join(", ")],
       ])}${projectLinks(p)}`,
@@ -629,7 +668,7 @@ async function addAsset(file) {
   const ext = extname(file);
   assets.set(file, { body, path: `assets/${basename(file, ext)}.${hash}${ext}` });
 }
-const imageFiles = (await Promise.all(["logos", "shots"].map(async (d) => (await readdir(join(src, d))).map((f) => `${d}/${f}`)))).flat();
+const imageFiles = (await Promise.all(["logos", "shots", "demos"].map(async (d) => (await readdir(join(src, d))).map((f) => `${d}/${f}`)))).flat();
 for (const f of ["vendor/three.module.min.js", "court3d.js", "court.js", "pickup.js", "main.js", "styles.css", "portrait.png", ...imageFiles]) {
   await addAsset(f);
 }
@@ -686,6 +725,7 @@ ${faqSection()}
 ${briefSection()}
 </main>
 ${footer()}
+${pictureViewer()}
 </body>
 </html>
 `;

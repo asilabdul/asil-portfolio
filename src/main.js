@@ -365,6 +365,142 @@ if (sections.length && zoneLinks.length) {
   projectBtns.forEach((b) => b.addEventListener("click", () => openProject(b.getAttribute("aria-controls"))));
 }
 
+// ---------- project pictures, full size: one at a time, with the rest of the project's a step away ----------
+const viewer = document.querySelector(".viewer");
+let openPicture;
+if (viewer?.showModal) {
+  const [img, name, text, count] = ["img", "strong", "span", ".viewer-count"].map((s) => viewer.querySelector(`figure ${s}`));
+  let cards = [];
+  let at = 0;
+  const show = (i) => {
+    at = (i + cards.length) % cards.length;
+    const card = cards[at];
+    const small = card.querySelector("img");
+    [img.width, img.height] = card.dataset.size.split(" ");
+    img.style.setProperty("--ratio", img.width / img.height);
+    img.style.backgroundImage = `url("${small.currentSrc || small.src}")`; // stands in until the full picture is here
+    img.src = card.href;
+    img.alt = small.alt;
+    name.textContent = card.querySelector(".pic-name").textContent;
+    text.textContent = card.querySelector(".pic-text").textContent;
+    count.textContent = `${at + 1} of ${cards.length}`;
+  };
+  openPicture = (list, i) => {
+    cards = list;
+    show(i);
+    viewer.showModal();
+  };
+  viewer.addEventListener("click", (e) => {
+    if (e.target.closest(".viewer-prev")) show(at - 1);
+    else if (e.target.closest(".viewer-next")) show(at + 1);
+    else if (!e.target.closest("figure > *")) viewer.close();
+  });
+  viewer.addEventListener("keydown", (e) => {
+    e.stopPropagation(); // the court listens for keys too
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (by) show(at + by);
+  });
+  viewer.addEventListener("wheel", (e) => e.ctrlKey || e.preventDefault(), { passive: false });
+  let from = null;
+  viewer.addEventListener("touchstart", (e) => (from = e.touches.length === 1 ? e.touches[0].clientX : null), { passive: true });
+  viewer.addEventListener("touchend", (e) => {
+    const by = from === null ? 0 : e.changedTouches[0].clientX - from;
+    if (Math.abs(by) > 48) show(at - Math.sign(by));
+  });
+}
+
+// ---------- project demos: a silent recording that plays while it's on screen; the picture cards are its chapters ----------
+const stages = document.querySelectorAll(".demo");
+if (stages.length && "IntersectionObserver" in window) {
+  // the visitor's settings decide whether a demo starts by itself; the play button always works
+  const startsAlone = () => !reduceMotion.matches && !navigator.connection?.saveData;
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => e.target.demo.onScreen(e.isIntersecting)), { threshold: 0.45 });
+  stages.forEach((stage) => {
+    const video = stage.querySelector("video");
+    const playBtn = stage.querySelector(".demo-play");
+    const cards = [...stage.nextElementSibling.querySelectorAll(".pic")];
+    const strip = cards[0].closest("ul");
+    const marks = stage.dataset.marks.split(" ").map(Number);
+    const sides = ["prev", "next"].map((s) => stage.querySelector(`.is-${s}`));
+    let at = -1;
+    let paused = false; // by the visitor
+    let frame = 0;
+    const load = () => video.src || (video.src = stage.dataset.video);
+    const play = () => {
+      load();
+      video.play().catch(() => {}); // blocked: the still picture and the play button stay
+    };
+    const paint = () => {
+      const t = video.currentTime;
+      const i = Math.max(0, marks.findLastIndex((m) => t >= m - 0.01));
+      if (i !== at) {
+        at = i;
+        cards.forEach((c, k) => (k === i ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current")));
+        if (sides[0]) {
+          const small = (k) => cards[(k + cards.length) % cards.length].querySelector("img").src;
+          sides[0].src = small(i - 1);
+          sides[1].src = small(i + 1);
+        }
+        // on phones the cards scroll sideways: follow along, unless they're being swiped
+        if (strip.scrollWidth > strip.clientWidth + 4 && !strip.matches(":active")) {
+          strip.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: reduceMotion.matches ? "instant" : "smooth" });
+        }
+      }
+      const end = marks[i + 1] ?? video.duration;
+      cards[i].style.setProperty("--p", end > marks[i] ? Math.min(1, (t - marks[i]) / (end - marks[i])) : 0);
+    };
+    const loop = () => {
+      paint();
+      frame = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = !video.paused;
+      stage.classList.toggle("is-playing", on);
+      playBtn.setAttribute("aria-label", on ? "Pause demo" : "Play demo");
+      cancelAnimationFrame(frame);
+      if (on) loop();
+    };
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+    video.addEventListener("seeked", paint);
+    video.addEventListener("loadeddata", () => stage.classList.add("is-ready"), { once: true });
+    const toggle = () => {
+      paused = !video.paused;
+      if (paused) video.pause();
+      else play();
+    };
+    playBtn.addEventListener("click", toggle);
+    stage.querySelector(".demo-screen").addEventListener("click", toggle);
+    stage.querySelector(".demo-open").addEventListener("click", () => {
+      video.pause();
+      openPicture?.(cards, Math.max(at, 0));
+    });
+    viewer?.addEventListener("close", () => stage.demo.onScreen(stage.checkVisibility() && stage.demo.visible));
+    cards.forEach((card, i) =>
+      card.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // opens the picture in a new tab as usual
+        e.preventDefault();
+        load();
+        paused = false;
+        const go = () => (video.currentTime = marks[i] + 0.01);
+        if (video.readyState) go();
+        else video.addEventListener("loadedmetadata", go, { once: true });
+        play();
+        stage.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "instant" : "smooth" });
+      })
+    );
+    stage.demo = {
+      visible: false,
+      onScreen(on) {
+        this.visible = on;
+        if (!on) video.pause();
+        else if (!paused && startsAlone()) play();
+      },
+    };
+    seen.observe(stage);
+  });
+}
+
 // ---------- court (lazy, isolated): WebGL court → CSS-3D court → flat SVG ----------
 let courtPromise;
 function loadCourt() {

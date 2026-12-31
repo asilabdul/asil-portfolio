@@ -99,7 +99,19 @@
       "featured": true,
       "date": "Oct 2025 – May 2026",
       "oneLiner": "A React Native app that tracks head-injury recovery. It's in a trial at St. Joseph's Healthcare London.",
-      "image": { "file": "shots/brain-pacer.webp", "alt": "Four screens of the app, filled with sample data: home, calendar, to-do list and notes", "phoneCrop": "848 / 900" },
+      "pictures": {
+       "shape": "tall",
+       "note": "These screens show made-up sample data.",
+       "demo": { "file": "pacer", "tint": "#3f7be0", "marks": [0, 1.33, 2.8, 6.5, 9.93, 13.83] },
+       "items": [
+        { "file": "pacer-home", "name": "Home", "text": "The day, your streak, and a way into every tool.", "alt": "Home screen with the time, a 12 day streak, and tiles for calendar, data, to-do list, notes and tips" },
+        { "file": "pacer-calendar", "name": "Calendar", "text": "Appointments and sessions, marked by day.", "alt": "Calendar screen for April with event days highlighted and counts for the month and week" },
+        { "file": "pacer-events", "name": "Upcoming events", "text": "What's next, with a reminder on or off for each.", "alt": "List of upcoming events, including a follow-up appointment, a light walk and a counselling session" },
+        { "file": "pacer-todo", "name": "To-do list", "text": "Daily tasks and how much of today is done.", "alt": "To-do list screen with two of five tasks completed and three pending" },
+        { "file": "pacer-notes", "name": "Notes", "text": "A short journal, with a mood for each entry.", "alt": "Notes screen with four mood buttons and recent journal entries" },
+        { "file": "pacer-tips", "name": "Tips", "text": "Advice on symptoms, activity, meals and more.", "alt": "Tips screen with the symptom management list open" }
+       ]
+      },
       "highlights": [
         "REST API endpoints in Node.js/Express and MongoDB, with Firebase for auth and real-time data.",
         "Faster note, task and calendar views, through memoizing, concurrent loading and filtering on the server.",
@@ -140,7 +152,16 @@
       "featured": false,
       "date": "Apr 2026",
       "oneLiner": "A team Unity game with stealth, permadeath and a boss fight.",
-      "image": { "file": "shots/journey-boss.webp", "alt": "Pixel-art boss fight: a large armoured samurai swings two blades at the small player character" },
+      "pictures": {
+       "shape": "wide",
+       "demo": { "file": "journey", "tint": "#5aa9bd", "marks": [0, 5.63, 10.47, 13.97] },
+       "items": [
+        { "file": "journey-boss", "name": "Boss fight", "text": "Two blades, and a hit takes a fifth of your health.", "alt": "A large armoured samurai swings a blade in a wide arc at the small player character" },
+        { "file": "journey-spotted", "name": "Spotted", "text": "Guards' markers go from yellow to red as they notice you.", "alt": "Three helmeted guards around a cave entrance, with large red alert markers above two of them" },
+        { "file": "journey-fight", "name": "Sword fight", "text": "Once a guard is on you, you can fight back.", "alt": "The player swings a sword at a guard who has a red alert marker" },
+        { "file": "journey-gold", "name": "Gold", "text": "Search the fallen courier and the coins fly to you.", "alt": "Coins scattered around a fallen courier while the player collects them" }
+       ]
+      },
       "highlights": [
         "Guards that walk set routes and follow rules for spotting the player.",
         "Permadeath, so every mistake counts.",
@@ -178,7 +199,16 @@
       "featured": false,
       "date": "Jan 2025",
       "oneLiner": "A wildfire evacuation prototype. It maps hospitals and shelters near you and gives you road directions to them.",
-      "image": { "file": "shots/blazeways-route.webp", "alt": "Turn-by-turn directions through downtown Kelowna, with the route drawn on a tilted 3D map" },
+      "pictures": {
+       "shape": "wide",
+       "demo": { "file": "blazeways", "tint": "#ea4f0b", "marks": [0, 1.87, 4.8, 7.63] },
+       "items": [
+        { "file": "blazeways-start", "name": "Start", "text": "Set your name and where you are.", "alt": "Start page with name and location fields beside a map of North America" },
+        { "file": "blazeways-map", "name": "Map", "text": "Hospitals and shelters around you.", "alt": "Map of Kelowna with markers for the user, a hospital and nearby shelters" },
+        { "file": "blazeways-places", "name": "Nearby places", "text": "The distance and drive time to each one.", "alt": "List of nearby facilities with distances and drive times, and a Start directions button" },
+        { "file": "blazeways-route", "name": "Directions", "text": "Turn by turn, on a tilted 3D map.", "alt": "Turn-by-turn directions through downtown Kelowna, with the route drawn on a tilted 3D map" }
+       ]
+      },
       "highlights": [
         "Shows nearby hospitals and shelters on a map, with the distance and drive time to each.",
         "Gets road directions from Mapbox and guides you turn by turn.",
