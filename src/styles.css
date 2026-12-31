@@ -2089,12 +2089,6 @@ html:not(.js) .demo-tools {
   touch-action: pan-y;
 }
 
-/* above the pixel court */
-.site-footer > .eyebrow {
-  position: relative;
-  z-index: 1;
-}
-
 /* grey-white pixel court sits behind the CTA; pickup.js draws it */
 .footer-cta-wrap {
   position: relative;

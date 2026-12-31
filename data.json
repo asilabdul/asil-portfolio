@@ -10,7 +10,6 @@
     "location": "London, ON",
     "locationShort": "London",
     "timeZone": "America/Toronto",
-    "lookingFor": "Looking for a Summer 2027 SWE internship",
     "details": ["Western SE '28", "HEALab research analyst"],
     "links": {
       "email": "asilabdul30@gmail.com",
@@ -265,7 +264,6 @@
     { "date": "Jul–Sep 2026", "label": "Day Camp Counselor, ISNA Canada", "note": "Supervised and mentored campers every day in Mississauga, and ran recreational and educational activities.", "link": "#about" },
     { "date": "Oct 2026", "label": "Research Analyst at Western's HEALab", "note": "Information Science Research Analyst internship at Western's HEALab. I built a self-updating dashboard that maps Ontario's cannabis retail rollout from 2,702 licensed stores.", "link": "#work-healab" },
     { "date": "Oct 2026", "label": "Western AI developer (volunteer)", "note": "Volunteer developer, working on Pico Park.", "link": "#about" },
-    { "date": "Next", "label": "Summer 2027 internship", "note": "Looking for a Summer 2027 SWE internship.", "link": "#contact", "future": true },
     { "date": "May 2028", "label": "Graduating (BESc SE, Business Admin minor)", "note": "Expected graduation from Western.", "link": "#school-western", "future": true }
   ],
 
@@ -288,8 +286,6 @@
   },
 
   "faq": [
-    { "q": "When are you available?",
-      "label": "Available", "a": "Summer 2027, for an internship." },
     { "q": "Where are you based / can you relocate?",
       "label": "Based in", "a": "I'm in the London/Toronto area." },
     { "q": "Strongest stack?",
@@ -310,7 +306,7 @@
   },
 
   "site": {
-    "title": "Asil · Software Engineering '28 at Western · Summer 2027 internships",
+    "title": "Asil · Software Engineering '28 at Western",
     "builtWith": "plain HTML/CSS/JS + one data file",
     "hostedOn": "Vercel",
     "fonts": "Inter Tight + Instrument Serif"

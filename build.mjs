@@ -291,7 +291,7 @@ function courtData() {
     timeZone: person.timeZone,
     email: L.email,
     resume: L.resumePdf,
-    ribbon: [person.fullName, person.eyebrow, person.lookingFor, ...data.affiliations.map((a) => a.name)],
+    ribbon: [person.fullName, person.eyebrow, ...data.affiliations.map((a) => a.name)],
     floor: [person.fullName.split(" ")[0], "Western"],
     zones: data.court.zones,
     shots: arcProjects.map((p) => p.id),
@@ -555,7 +555,7 @@ function faqSection() {
     <div class="split split-faq">
       <header class="reveal">
         <p class="eyebrow">(Recruiter FAQ)</p>
-        <h2 id="h-faq" class="display display-sm" tabindex="-1">Four quick answers.</h2>
+        <h2 id="h-faq" class="display display-sm" tabindex="-1">Three quick answers.</h2>
       </header>
       <div class="faq reveal">${data.faq
         .slice(0, 4)
@@ -631,7 +631,6 @@ function footer() {
     ["About", "#about"],
   ];
   return `<footer id="contact" class="site-footer" aria-labelledby="h-contact">
-    <p class="eyebrow">(${t(person.lookingFor)})</p>
     <div class="footer-cta-wrap">
       <canvas class="footer-court js-only" width="362" height="240" aria-hidden="true"></canvas>
       <h2 id="h-contact" class="footer-cta" tabindex="-1" aria-label="Let's build something real"><a href="${esc(mailto)}" aria-label="Let's build something real"><span>Let's build</span> <span>something</span> <span class="cta-pull">${[..."real"].map((c) => `<span class="cta-ch">${c}</span>`).join("")} <span class="cta-arrow" aria-hidden="true">→</span></span></a></h2>
