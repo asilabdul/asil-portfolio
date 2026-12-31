@@ -3377,10 +3377,6 @@ kbd {
     display: none;
   }
 
-  html.tabs .content {
-    min-height: calc(100svh - var(--header-h) - 96px);
-  }
-
   /* the strip already names the section */
   html.tabs .content .sec-head {
     position: absolute;

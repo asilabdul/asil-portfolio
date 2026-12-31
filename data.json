@@ -127,24 +127,35 @@
       "learned": "Claude and Cursor sped me up, and I wrote down the patterns that held up so the team could reuse them."
     },
     {
-      "id": "heal-retail-map",
-      "name": "Ontario Cannabis Retail Dashboard",
+      "id": "blazeways",
+      "name": "Blazeways Navigator",
       "featured": false,
-      "date": "Oct 2026 – Present",
-      "oneLiner": "An interactive map of how cannabis stores spread across Ontario after legalization. It updates itself when new data arrives.",
+      "date": "Jan 2025",
+      "oneLiner": "A wildfire evacuation prototype. It maps hospitals and shelters near you and gives you road directions to them.",
+      "pictures": {
+       "shape": "wide",
+       "demo": { "file": "blazeways", "tint": "#ea4f0b", "marks": [0, 1.87, 4.8, 7.63] },
+       "items": [
+        { "file": "blazeways-start", "name": "Start", "text": "Set your name and where you are.", "alt": "Start page with name and location fields beside a map of North America" },
+        { "file": "blazeways-map", "name": "Map", "text": "Hospitals and shelters around you.", "alt": "Map of Kelowna with markers for the user, a hospital and nearby shelters" },
+        { "file": "blazeways-places", "name": "Nearby places", "text": "The distance and drive time to each one.", "alt": "List of nearby facilities with distances and drive times, and a Start directions button" },
+        { "file": "blazeways-route", "name": "Directions", "text": "Turn by turn, on a tilted 3D map.", "alt": "Turn-by-turn directions through downtown Kelowna, with the route drawn on a tilted 3D map" }
+       ]
+      },
       "highlights": [
-        "A Python pipeline that turns messy Excel, CSV and shapefile data into one clean record per store.",
-        "A map with a monthly time slider, clusters, a heatmap, filters and CSV export.",
-        "A file watcher that rebuilds the data and reloads every open browser when a new file lands."
+        "Shows nearby hospitals and shelters on a map, with the distance and drive time to each.",
+        "Gets road directions from Mapbox and guides you turn by turn.",
+        "Our final presentation was voted best in the group."
       ],
-      "context": "Research role at Western's HEALab",
-      "team": "Solo",
-      "myPart": "The data pipeline, the dashboard, the auto-update loop and the tests",
-      "tech": ["Python", "JavaScript", "Leaflet", "Chart.js", "openpyxl", "pyshp", "GeoJSON", "HTML/CSS", "Git"],
-      "links": {},
-      "privateNote": "The code and data stay with the lab, but I'm happy to walk through how it works.",
-      "built": "A config-driven Python ETL pipeline that ingests Excel, CSV and shapefile data. It maps changing column names through fallback lists, decides which rows are in Ontario (province, then postal code, then address, then coordinates), validates coordinates, and merges duplicates by store ID, address, or location plus name. It exports GeoJSON to a single-page dashboard with a monthly time slider, cluster and heatmap layers, KPI cards, linked charts, filters and CSV export, served by a multithreaded Python HTTP server. A background file watcher rebuilds with atomic writes, and open browsers live-reload by polling a version file. Every rebuild saves a versioned snapshot and a change log of stores added, removed or changed, and unit tests cover malformed and edge-case input.",
-      "learned": "Real data is messier than any class dataset. Hundreds of stores had 1900-01-01 standing in for a missing approval date, so I fall back to the first year the store was seen and mark the date as estimated. Licence renewals looked like new openings until I kept the earliest approval date per store. Files still open in Excel or half-copied broke runs, so the pipeline now waits for them or reads the last saved version, and a run that finds zero stores keeps the previous data instead of blanking the dashboard."
+      "context": "Class project",
+      "team": "Team of 6",
+      "myPart": "Mapbox routing",
+      "tech": ["TypeScript", "React", "Vite", "Mapbox GL", "TanStack Query", "Zustand", "Tailwind CSS"],
+      "links": {
+        "github": "https://github.com/asilabdul/blazeways-navigator"
+      },
+      "built": "I requested directions from Mapbox and turned them into routes to nearby hospitals and shelters. We scaffolded it with Lovable and I refined it in TypeScript.",
+      "learned": "My first real agile loop, with daily standups and retros. Our final presentation was voted best in the group."
     },
     {
       "id": "journey-to-the-west",
@@ -176,6 +187,26 @@
       "learned": "How to get my systems working with my teammates' systems in one game, then keep tweaking until it played well."
     },
     {
+      "id": "heal-retail-map",
+      "name": "Ontario Cannabis Retail Dashboard",
+      "featured": false,
+      "date": "Oct 2026 – Present",
+      "oneLiner": "An interactive map of how cannabis stores spread across Ontario after legalization. It updates itself when new data arrives.",
+      "highlights": [
+        "A Python pipeline that turns messy Excel, CSV and shapefile data into one clean record per store.",
+        "A map with a monthly time slider, clusters, a heatmap, filters and CSV export.",
+        "A file watcher that rebuilds the data and reloads every open browser when a new file lands."
+      ],
+      "context": "Research role at Western's HEALab",
+      "team": "Solo",
+      "myPart": "The data pipeline, the dashboard, the auto-update loop and the tests",
+      "tech": ["Python", "JavaScript", "Leaflet", "Chart.js", "openpyxl", "pyshp", "GeoJSON", "HTML/CSS", "Git"],
+      "links": {},
+      "privateNote": "The code and data stay with the lab, but I'm happy to walk through how it works.",
+      "built": "A config-driven Python ETL pipeline that ingests Excel, CSV and shapefile data. It maps changing column names through fallback lists, decides which rows are in Ontario (province, then postal code, then address, then coordinates), validates coordinates, and merges duplicates by store ID, address, or location plus name. It exports GeoJSON to a single-page dashboard with a monthly time slider, cluster and heatmap layers, KPI cards, linked charts, filters and CSV export, served by a multithreaded Python HTTP server. A background file watcher rebuilds with atomic writes, and open browsers live-reload by polling a version file. Every rebuild saves a versioned snapshot and a change log of stores added, removed or changed, and unit tests cover malformed and edge-case input.",
+      "learned": "Real data is messier than any class dataset. Hundreds of stores had 1900-01-01 standing in for a missing approval date, so I fall back to the first year the store was seen and mark the date as estimated. Licence renewals looked like new openings until I kept the earliest approval date per store. Files still open in Excel or half-copied broke runs, so the pipeline now waits for them or reads the last saved version, and a run that finds zero stores keeps the previous data instead of blanking the dashboard."
+    },
+    {
       "id": "analytical-dashboard",
       "name": "Analytical Data Dashboard",
       "featured": false,
@@ -192,37 +223,6 @@
       "links": {},
       "built": "A web service with REST endpoints to manage and visualize datasets. I normalized the PostgreSQL schemas, tuned queries through Spring Data JPA, and put everything in Docker so it ran the same across environments, with CI/CD practices. The dashboards are interactive and update in real time.",
       "learned": "How a request travels end to end: frontend fetch, REST, JPA, Postgres, and back."
-    },
-    {
-      "id": "blazeways",
-      "name": "Blazeways Navigator",
-      "featured": false,
-      "date": "Jan 2025",
-      "oneLiner": "A wildfire evacuation prototype. It maps hospitals and shelters near you and gives you road directions to them.",
-      "pictures": {
-       "shape": "wide",
-       "demo": { "file": "blazeways", "tint": "#ea4f0b", "marks": [0, 1.87, 4.8, 7.63] },
-       "items": [
-        { "file": "blazeways-start", "name": "Start", "text": "Set your name and where you are.", "alt": "Start page with name and location fields beside a map of North America" },
-        { "file": "blazeways-map", "name": "Map", "text": "Hospitals and shelters around you.", "alt": "Map of Kelowna with markers for the user, a hospital and nearby shelters" },
-        { "file": "blazeways-places", "name": "Nearby places", "text": "The distance and drive time to each one.", "alt": "List of nearby facilities with distances and drive times, and a Start directions button" },
-        { "file": "blazeways-route", "name": "Directions", "text": "Turn by turn, on a tilted 3D map.", "alt": "Turn-by-turn directions through downtown Kelowna, with the route drawn on a tilted 3D map" }
-       ]
-      },
-      "highlights": [
-        "Shows nearby hospitals and shelters on a map, with the distance and drive time to each.",
-        "Gets road directions from Mapbox and guides you turn by turn.",
-        "Our final presentation was voted best in the group."
-      ],
-      "context": "Class project",
-      "team": "Team of 6",
-      "myPart": "Mapbox routing",
-      "tech": ["TypeScript", "React", "Vite", "Mapbox GL", "TanStack Query", "Zustand", "Tailwind CSS"],
-      "links": {
-        "github": "https://github.com/asilabdul/blazeways-navigator"
-      },
-      "built": "I requested directions from Mapbox and turned them into routes to nearby hospitals and shelters. We scaffolded it with Lovable and I refined it in TypeScript.",
-      "learned": "My first real agile loop, with daily standups and retros. Our final presentation was voted best in the group."
     }
   ],
   "moreProjects": [
